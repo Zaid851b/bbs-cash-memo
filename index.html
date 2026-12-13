@@ -175,7 +175,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 .sheet-scaler{position:relative;flex:none}
 .invoice-sheet{
   width:794px;height:1058px;background:#ffffff;position:relative;overflow:hidden;
-  color:#0f172a;box-shadow:0 20px 48px rgba(8,27,51,.2);-kit-font-smoothing:antialiased;
+  color:#0f172a;box-shadow:0 20px 48px rgba(8,27,51,.2);-webkit-font-smoothing:antialiased;
   transform-origin:top left;
 }
 .top-accent{position:absolute;top:0;left:0;width:794px;height:30px;line-height:0;z-index:2}
@@ -633,7 +633,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 <script>
 (function() {
   // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
-  var APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxWQ6IusmmTe0bW8-YxPCvgXHXn_yQhFuuDwVcDZaVIgoyBqr0tc7QSDdYvMnC6B1CX/exec';
+  var APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxWQ6IusmmTe0bW8-YxPCvgXHXn_yQhFuuDwVcDZaVIgoyBqr0tc7QSDdYvMnC6B1CX/exec'.trim();
 
   var $ = function(id) { return document.getElementById(id); };
   var FULL_PAGE_ROWS = 13;
@@ -708,6 +708,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   var activeSavedKey = '';
   var saveTimer = null;
   var hasUnsavedChanges = false;
+  var pendingRemoteSync = false;
   var sheetConnected = false;
   var isSyncingSheet = false;
   var lastContainerWidth = 0;
@@ -949,10 +950,12 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     callSheetApi({action: 'save', memo: memoObj, oldKey: oldKey || ''})
       .then(function(res) {
         sheetConnected = Boolean(res && res.ok);
+        pendingRemoteSync = false;
         refreshSavedStatusBadge('idle');
       })
       .catch(function() {
         sheetConnected = false;
+        pendingRemoteSync = true;
         if (currentPin) refreshSavedStatusBadge('idle');
       });
   }
@@ -1026,6 +1029,17 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 
   window.addEventListener('beforeunload', flushPendingSaveSync);
   window.addEventListener('pagehide', flushPendingSaveSync);
+  window.addEventListener('online', function() {
+    if (pendingRemoteSync && hasRemoteApi() && currentPin && !isSyncingSheet) {
+      callSheetApi({action: 'syncAll', memos: savedMemos})
+        .then(function(res) {
+          sheetConnected = Boolean(res && res.ok);
+          pendingRemoteSync = false;
+          refreshSavedStatusBadge('idle');
+        })
+        .catch(function() {});
+    }
+  });
 
   function renderSavedMemosList() {
     var container = $('savedMemosList');
@@ -1528,6 +1542,11 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
               renderAllPages(false);
             }
           }
+          if (pendingRemoteSync) {
+            callSheetApi({action: 'syncAll', memos: savedMemos})
+              .then(function() { pendingRemoteSync = false; })
+              .catch(function() {});
+          }
           refreshSavedStatusBadge('idle');
           renderSavedMemosList();
         }
@@ -1672,6 +1691,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       .then(function(res) {
         isSyncingSheet = false;
         sheetConnected = Boolean(res && res.ok);
+        pendingRemoteSync = false;
         btn.disabled = false;
         btn.textContent = oldText;
         refreshSavedStatusBadge('idle');
@@ -1725,8 +1745,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         if (hasRemoteApi() && currentPin) {
           refreshSavedStatusBadge('syncing');
           callSheetApi({action: 'syncAll', memos: savedMemos})
-            .then(function(res) { sheetConnected = Boolean(res && res.ok); refreshSavedStatusBadge('idle'); })
-            .catch(function() { if (currentPin) refreshSavedStatusBadge('idle'); });
+            .then(function(res) { sheetConnected = Boolean(res && res.ok); pendingRemoteSync = false; refreshSavedStatusBadge('idle'); })
+            .catch(function() { pendingRemoteSync = true; if (currentPin) refreshSavedStatusBadge('idle'); });
         } else {
           refreshSavedStatusBadge('idle');
         }
