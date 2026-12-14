@@ -33,7 +33,28 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   box-shadow:0 12px 32px rgba(8,27,51,.09);position:sticky;top:16px;
   max-height:calc(100vh - 32px);overflow-y:auto
 }
-.controls h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;color:var(--navy);margin:0 0 3px;font-weight:800}
+.controls-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px
+}
+.controls h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;color:var(--navy);margin:0;font-weight:800;line-height:1.2}
+.top-quick-actions{display:flex;gap:6px;flex:none}
+.pill-action{
+  border:1px solid #cbd5e1;background:#f8fafc;color:var(--navy);
+  border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  transition:all .15s ease
+}
+.pill-action:hover{background:#eef2f6}
+.pill-action.ai-trigger{
+  background:linear-gradient(135deg,#081b33 0%,#153b6e 100%);
+  color:#fff;border-color:#081b33;box-shadow:0 3px 10px rgba(8,27,51,.18)
+}
+.pill-action.ai-trigger:hover{filter:brightness(1.12)}
+.pill-action.summary-trigger{
+  background:var(--gold-light);color:var(--navy);border-color:var(--gold-border)
+}
+.pill-action.summary-trigger:hover{background:#f3e8c8}
+
 .hint{font-size:12px;color:#64748b;margin:0 0 12px;line-height:1.4}
 .field{margin-bottom:10px}
 label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px}
@@ -120,7 +141,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 }
 .search-clear:hover{background:#cbd5e1}
 .saved-list{
-  max-height:185px;overflow-y:auto;border:1px solid #dbe4ef;border-radius:8px;
+  max-height:215px;overflow-y:auto;border:1px solid #dbe4ef;border-radius:8px;
   background:#ffffff;margin-top:6px;box-shadow:0 4px 12px rgba(8,27,51,.06)
 }
 .saved-item{
@@ -133,6 +154,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 .saved-meta{min-width:0;flex:1;cursor:pointer}
 .saved-title{font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .saved-sub{font-size:11px;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-match-tag{
+  display:inline-block;margin-top:3px;padding:2px 6px;border-radius:4px;
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
+  font-size:10.5px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
 .saved-actions{display:flex;gap:4px;flex:none}
 .saved-open{
   border:1px solid var(--navy);background:var(--navy);color:#fff;
@@ -144,17 +170,92 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 }
 .saved-empty{padding:11px;text-align:center;font-size:12px;color:#64748b}
 
-/* PIN Lock Modal Overlay */
-.pin-overlay{
+/* ================= MODAL OVERLAYS (PIN, AI ENTRY & SUMMARY) ================= */
+.modal-overlay{
   position:fixed;inset:0;background:rgba(8,27,51,.82);backdrop-filter:blur(4px);
-  z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px
+  z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px
 }
-.pin-overlay[hidden]{display:none!important}
-.pin-card{
+.modal-overlay[hidden]{display:none!important}
+.modal-card{
   background:#fff;border:1px solid #cfd9e6;border-top:4px solid var(--gold);
-  border-radius:14px;padding:22px;max-width:360px;width:100%;
-  box-shadow:0 24px 56px rgba(8,27,51,.35);text-align:center
+  border-radius:14px;padding:20px;max-width:480px;width:100%;
+  box-shadow:0 24px 56px rgba(8,27,51,.35);max-height:90vh;overflow-y:auto
 }
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px
+}
+.modal-header h3{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;color:var(--navy);margin:0;font-weight:800
+}
+.modal-close{
+  border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px;
+  width:30px;height:30px;font-size:18px;font-weight:700;cursor:pointer;line-height:1
+}
+.modal-close:hover{background:#e2e8f0}
+
+/* AI Modal Tabs & Controls */
+.ai-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.ai-tab{
+  border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px;
+  padding:8px 6px;font-size:12px;font-weight:800;cursor:pointer;text-align:center
+}
+.ai-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.voice-box{
+  background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:14px;text-align:center
+}
+.mic-btn{
+  width:64px;height:64px;border-radius:99px;border:0;background:var(--navy);color:#fff;
+  font-size:26px;cursor:pointer;box-shadow:0 8px 20px rgba(8,27,51,.22);transition:transform .15s
+}
+.mic-btn.recording{
+  background:#dc2626;animation:pulseMic 1.1s infinite
+}
+@keyframes pulseMic{
+  0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}
+  70%{box-shadow:0 0 0 14px rgba(220,38,38,0)}
+  100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}
+}
+.ai-preview-box{
+  margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:10px
+}
+.ai-preview-title{
+  font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px
+}
+.ai-chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.ai-chip{
+  background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;
+  font-size:11.5px;font-weight:600;color:#1e293b
+}
+.ai-table-mini{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+.ai-table-mini th,.ai-table-mini td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left}
+.ai-table-mini th{background:#eef3f9;color:var(--navy);font-weight:700}
+
+/* Summary Modal Cards */
+.sum-filter-row{display:flex;gap:6px;margin-bottom:12px}
+.sum-filter-btn{
+  flex:1;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;
+  border-radius:7px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer
+}
+.sum-filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi-card{
+  background:#f8fafc;border:1px solid #dbe4ef;border-radius:9px;padding:10px 12px
+}
+.kpi-card.highlight{background:var(--gold-light);border-color:var(--gold-border)}
+.kpi-label{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.4px}
+.kpi-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;font-weight:800;color:var(--navy);margin-top:3px}
+.kpi-sub{font-size:11px;color:#64748b;margin-top:2px}
+.top-items-list{
+  border:1px solid #dbe4ef;border-radius:9px;overflow:hidden;background:#fff
+}
+.top-item-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 11px;border-bottom:1px solid #e2e8f0;font-size:12.5px
+}
+.top-item-row:last-child{border-bottom:none}
+
+.pin-card{max-width:360px;text-align:center}
 .pin-card h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;color:var(--navy);margin:0 0 6px}
 .pin-card p{font-size:12.5px;color:#475569;margin:0 0 14px;line-height:1.45}
 .pin-err{font-size:12px;font-weight:700;color:#b91c1c;margin-top:8px;min-height:16px}
@@ -474,7 +575,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 }
 @media print{
   html,body{margin:0;padding:0;background:#fff;width:794px;height:auto;overflow:visible}
-  .controls,.pin-overlay{display:none!important}
+  .controls,.modal-overlay{display:none!important}
   .app{display:block;margin:0;padding:0;max-width:none;width:794px}
   .preview-wrap{padding:0;margin:0;overflow:visible;gap:0;display:block}
   .sheet-scaler{width:794px!important;height:1058px!important;margin:0;padding:0;page-break-after:always;break-after:page}
@@ -492,8 +593,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 <body>
 
 <!-- Secret PIN Unlock Modal -->
-<div class="pin-overlay" id="pinModal" hidden>
-  <div class="pin-card">
+<div class="modal-overlay" id="pinModal" hidden>
+  <div class="modal-card pin-card">
     <h3>Unlock Cash Memo Studio</h3>
     <p>Enter your Secret PIN to connect and sync memos with your Google Sheet.</p>
     <input id="pinInput" type="password" placeholder="Enter Secret PIN" autocomplete="current-password">
@@ -502,9 +603,103 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   </div>
 </div>
 
+<!-- AI Smart Entry Modal (Text + Photo Scan + Voice) -->
+<div class="modal-overlay" id="aiModal" hidden>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>✨ AI Smart Memo Entry</h3>
+      <button type="button" class="modal-close" id="closeAiModalBtn" aria-label="Close">×</button>
+    </div>
+
+    <div class="ai-tabs">
+      <button type="button" class="ai-tab active" data-ai-tab="text">📝 Smart Text</button>
+      <button type="button" class="ai-tab" data-ai-tab="voice">🎙️ Voice</button>
+      <button type="button" class="ai-tab" data-ai-tab="photo">📷 Photo Scan</button>
+    </div>
+
+    <!-- Tab 1: Smart Text -->
+    <div id="aiPaneText">
+      <label for="aiRawText">Paste WhatsApp Order / Message / Rough List</label>
+      <textarea id="aiRawText" rows="4" placeholder="Example:
+Client: Patel Traders Rajkot 9825012345
+2x 6208 ZZ @ 240
+5 pcs 32218 rate 1650
+Freight 150"></textarea>
+    </div>
+
+    <!-- Tab 2: Voice Input -->
+    <div id="aiPaneVoice" hidden>
+      <div class="voice-box">
+        <button type="button" class="mic-btn" id="aiMicBtn" title="Tap to speak">🎙️</button>
+        <div id="aiVoiceStatus" style="font-size:12.5px;font-weight:700;color:var(--navy);margin-top:8px">Tap Mic &amp; Speak Order</div>
+        <div class="file-note">Speak naturally: "Client Sharma Engineering Ahmedabad, 6208 ZZ 4 piece 250 rate, 6309 2 piece 600 rate, freight 150"</div>
+      </div>
+      <div class="field" style="margin-top:10px;margin-bottom:0">
+        <label for="aiVoiceTranscript">Recognized Speech (Editable)</label>
+        <textarea id="aiVoiceTranscript" rows="3" placeholder="Your spoken order will appear here..."></textarea>
+      </div>
+    </div>
+
+    <!-- Tab 3: Photo / Slip OCR Scan -->
+    <div id="aiPanePhoto" hidden>
+      <div class="field">
+        <label for="aiPhotoInput">Select Photo / Handwritten Slip / Screenshot</label>
+        <input id="aiPhotoInput" type="file" accept="image/*">
+        <div class="file-note">Works best with clear lighting on bearing numbers, quantities, and rates.</div>
+      </div>
+      <div id="aiPhotoProgress" class="file-note" style="font-weight:700;color:var(--navy)"></div>
+      <div class="field" style="margin-top:8px;margin-bottom:0">
+        <label for="aiPhotoExtractedText">Extracted Text from Photo (Editable)</label>
+        <textarea id="aiPhotoExtractedText" rows="3" placeholder="Scanned text from photo will appear here..."></textarea>
+      </div>
+    </div>
+
+    <div class="ai-preview-box" id="aiDetectedBox" hidden>
+      <div class="ai-preview-title">Detected Memo Details</div>
+      <div class="ai-chip-row" id="aiDetectedMeta"></div>
+      <table class="ai-table-mini">
+        <thead><tr><th>Bearing / Item</th><th>Qty</th><th>Rate (₹)</th></tr></thead>
+        <tbody id="aiDetectedRows"></tbody>
+      </table>
+    </div>
+
+    <div class="two" style="margin-top:12px">
+      <button type="button" class="btn btn-primary" id="aiApplyAddBtn" style="margin-top:0" disabled>+ Add to Memo</button>
+      <button type="button" class="btn btn-secondary" id="aiApplyReplaceBtn" disabled>Replace Full Memo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Business Summary Modal -->
+<div class="modal-overlay" id="summaryModal" hidden>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📊 Cash Memo Summary</h3>
+      <button type="button" class="modal-close" id="closeSummaryModalBtn" aria-label="Close">×</button>
+    </div>
+
+    <div class="sum-filter-row">
+      <button type="button" class="sum-filter-btn active" data-sum-range="all">All Memos</button>
+      <button type="button" class="sum-filter-btn" data-sum-range="today">Today</button>
+      <button type="button" class="sum-filter-btn" data-sum-range="month">This Month</button>
+    </div>
+
+    <div class="kpi-grid" id="summaryKpiGrid"></div>
+
+    <div class="ai-preview-title" style="margin-top:6px">Top Bearings / Items Sold</div>
+    <div class="top-items-list" id="summaryTopItems"></div>
+  </div>
+</div>
+
 <div class="app">
   <aside class="controls">
-    <h2>Bastawala Cash Memo Studio</h2>
+    <div class="controls-head">
+      <h2>Bastawala Cash Memo Studio</h2>
+      <div class="top-quick-actions">
+        <button type="button" class="pill-action ai-trigger" id="openAiModalBtn" title="Smart Text, Photo & Voice Entry">✨ AI Entry</button>
+        <button type="button" class="pill-action summary-trigger" id="openSummaryModalBtn" title="View Sales & Item Summary">📊 Summary</button>
+      </div>
+    </div>
     <p class="hint">PIN-protected sync with Google Sheet + local cache. 13 items per page (12 on final page with extra charges).</p>
 
     <div class="field">
@@ -580,7 +775,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     <div class="status-box">
       <div class="field" style="margin-bottom:4px">
         <div class="search-wrap">
-          <input id="memoSearch" type="text" placeholder="Type Memo No, Client Name, or Mobile to fetch…">
+          <input id="memoSearch" type="text" placeholder="Search Memo No, Client, Mobile, or Item / Bearing…">
           <button type="button" class="search-clear" id="clearSearchBtn" hidden title="Clear search">×</button>
         </div>
       </div>
@@ -1040,6 +1235,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     }
   });
 
+  /* ================= ITEM-WISE & MULTI-FIELD SAVED MEMO FILTER ================= */
   function renderSavedMemosList() {
     var container = $('savedMemosList');
     var clearBtn = $('clearSearchBtn');
@@ -1058,29 +1254,54 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     container.hidden = false;
     var currentNo = $('memoNo').value.trim();
 
-    var list = Object.values(savedMemos)
+    var results = [];
+    Object.values(savedMemos)
       .sort(function(a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); })
-      .filter(function(m) {
-        return String(m.memoNo || '').toLowerCase().indexOf(q) !== -1 ||
+      .forEach(function(m) {
+        var metaMatch =
+          String(m.memoNo || '').toLowerCase().indexOf(q) !== -1 ||
           String(m.clientName || '').toLowerCase().indexOf(q) !== -1 ||
           String(m.clientMobile || '').toLowerCase().indexOf(q) !== -1 ||
           String(m.location || '').toLowerCase().indexOf(q) !== -1;
+
+        var matchedItems = Array.isArray(m.items)
+          ? m.items.filter(function(it) {
+              return String(it.description || '').toLowerCase().indexOf(q) !== -1;
+            })
+          : [];
+
+        if (metaMatch || matchedItems.length > 0) {
+          results.push({memo: m, matchedItems: matchedItems});
+        }
       });
 
-    if (!list.length) {
-      container.innerHTML = '<div class="saved-empty">No saved memo matching "' + esc(rawQ.trim()) + '".</div>';
+    if (!results.length) {
+      container.innerHTML = '<div class="saved-empty">No saved memo or item matching "' + esc(rawQ.trim()) + '".</div>';
       return;
     }
 
-    container.innerHTML = list.map(function(m) {
+    container.innerHTML = results.map(function(entry) {
+      var m = entry.memo;
       var isCurrent = String(m.memoNo || '').trim() === currentNo;
       var clientLabel = (m.clientName || '').trim() || 'Walk-in Client';
       var mobilePart = (m.clientMobile || '').trim() ? ' • ' + m.clientMobile.trim() : '';
       var totalPart = Number.isFinite(Number(m.netTotal)) ? ' • ₹' + money(m.netTotal) : '';
+
+      var itemBadgeHtml = '';
+      if (entry.matchedItems.length > 0) {
+        var summaryStr = entry.matchedItems.map(function(it) {
+          var qVal = Number(it.qty) || 0;
+          var rVal = Number(it.rate) || 0;
+          return String(it.description || '').trim() + ' (Qty: ' + qVal + (rVal ? ' @ ₹' + money(rVal) : '') + ')';
+        }).join(', ');
+        itemBadgeHtml = '<div class="saved-match-tag">Item: ' + esc(summaryStr) + '</div>';
+      }
+
       return '<div class="saved-item ' + (isCurrent ? 'active' : '') + '" data-no="' + esc(m.memoNo) + '">' +
         '<div class="saved-meta">' +
           '<div class="saved-title">' + esc(m.memoNo) + ' — ' + esc(clientLabel) + '</div>' +
           '<div class="saved-sub">' + esc(m.memoDate || '') + esc(mobilePart) + esc(totalPart) + '</div>' +
+          itemBadgeHtml +
         '</div>' +
         '<div class="saved-actions">' +
           '<button type="button" class="saved-open">Open</button>' +
@@ -1180,6 +1401,438 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     });
   }
 
+  /* ================= AI SMART PARSER (TEXT + VOICE + PHOTO) ================= */
+  var latestAiParsed = null;
+  var activeAiTab = 'text';
+  var speechRec = null;
+  var isRecordingVoice = false;
+
+  function smartParseOrderText(rawText) {
+    var result = {
+      clientName: '',
+      location: '',
+      clientMobile: '',
+      freight: '',
+      discount: '',
+      items: []
+    };
+    if (!rawText || !rawText.trim()) return result;
+
+    // Extract 10-digit Indian mobile number if present
+    var mobMatch = rawText.match(/(?:\+91[\s-]?)?([6-9]\d{9})\b/);
+    if (mobMatch) {
+      result.clientMobile = mobMatch[1];
+    }
+
+    // Normalize spoken Hinglish/English voice phrases into structured lines
+    var normalized = rawText
+      .replace(/,/g, '\n')
+      .replace(/\b(aur|and)\b/gi, '\n')
+      .replace(/\b(pieces?|pcs?|nos?|nag)\b/gi, ' ')
+      .replace(/\b(rate|price|rupees?|rs\.?|ka|ke)\b/gi, ' @ ')
+      .replace(/[₹]/g, ' @ ');
+
+    var lines = normalized.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+
+    lines.forEach(function(line) {
+      var lower = line.toLowerCase();
+
+      // Client / Party detection
+      var clientMatch = line.match(/^(?:client|party|customer|name|naam)\s*[:\-]?\s*(.+)$/i);
+      if (clientMatch) {
+        var cVal = clientMatch[1].replace(/(?:\+91[\s-]?)?[6-9]\d{9}/g, '').trim();
+        if (cVal && !result.clientName) result.clientName = cVal;
+        return;
+      }
+
+      // Location / City detection
+      var locMatch = line.match(/^(?:location|city|address|place|gaam|seher)\s*[:\-]?\s*(.+)$/i);
+      if (locMatch) {
+        if (!result.location) result.location = locMatch[1].trim();
+        return;
+      }
+
+      // Freight / Packing detection
+      var freightMatch = line.match(/^(?:freight|packing|transport|bhada|courier)\s*[:\-@]?\s*(\d+(?:\.\d+)?)/i);
+      if (freightMatch) {
+        result.freight = freightMatch[1];
+        return;
+      }
+
+      // Discount detection
+      var discMatch = line.match(/^(?:discount|less|chhoot)\s*[:\-@]?\s*(\d+(?:\.\d+)?)/i);
+      if (discMatch) {
+        result.discount = discMatch[1];
+        return;
+      }
+
+      // Strip phone number from line before parsing bearing items
+      var workLine = line.replace(/(?:\+91[\s-]?)?[6-9]\d{9}/g, '').trim();
+      if (!workLine) return;
+
+      // Pattern A: "2x 6208 ZZ @ 240" or "2 * 6208 240"
+      var prefixQtyMatch = workLine.match(/^(\d+(?:\.\d+)?)\s*[xX*×]\s*(.+?)\s*(?:@|\s)\s*(\d+(?:\.\d+)?)$/);
+      if (prefixQtyMatch) {
+        result.items.push({
+          description: prefixQtyMatch[2].trim(),
+          qty: Math.max(0, Number(prefixQtyMatch[1]) || 1),
+          rate: Math.max(0, Number(prefixQtyMatch[3]) || 0)
+        });
+        return;
+      }
+
+      // Pattern B: "6208 ZZ 4 250" or "6208 ZZ @ 250"
+      var cleanTokens = workLine
+        .replace(/\/-/g, ' ')
+        .replace(/\s*[@xX*×]\s*/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (cleanTokens.length >= 3) {
+        var lastNum = parseFloat(cleanTokens[cleanTokens.length - 1]);
+        var prevNum = parseFloat(cleanTokens[cleanTokens.length - 2]);
+        if (Number.isFinite(lastNum) && Number.isFinite(prevNum)) {
+          cleanTokens.pop();
+          cleanTokens.pop();
+          var desc = cleanTokens.join(' ');
+          if (desc) {
+            result.items.push({
+              description: desc,
+              qty: Math.max(0, prevNum),
+              rate: Math.max(0, lastNum)
+            });
+            return;
+          }
+        }
+      }
+
+      if (cleanTokens.length === 2) {
+        var secondNum = parseFloat(cleanTokens[1]);
+        if (Number.isFinite(secondNum)) {
+          // If second number >= 30 and no qty given, treat as Rate with qty 1; else treat as Qty
+          if (secondNum >= 30 && workLine.indexOf('@') !== -1) {
+            result.items.push({description: cleanTokens[0], qty: 1, rate: secondNum});
+          } else {
+            result.items.push({description: cleanTokens[0], qty: Math.max(1, secondNum), rate: ''});
+          }
+          return;
+        }
+      }
+
+      // Single bearing code token fallback
+      if (cleanTokens.length === 1 && /\d/.test(cleanTokens[0])) {
+        result.items.push({description: cleanTokens[0], qty: 1, rate: ''});
+      }
+    });
+
+    return result;
+  }
+
+  function updateAiPreviewFromActiveSource() {
+    var srcText = '';
+    if (activeAiTab === 'text') srcText = $('aiRawText').value;
+    else if (activeAiTab === 'voice') srcText = $('aiVoiceTranscript').value;
+    else if (activeAiTab === 'photo') srcText = $('aiPhotoExtractedText').value;
+
+    var parsed = smartParseOrderText(srcText);
+    latestAiParsed = parsed;
+
+    var hasAnyData =
+      parsed.items.length > 0 ||
+      parsed.clientName ||
+      parsed.location ||
+      parsed.clientMobile ||
+      parsed.freight ||
+      parsed.discount;
+
+    $('aiDetectedBox').hidden = !hasAnyData;
+    $('aiApplyAddBtn').disabled = !hasAnyData;
+    $('aiApplyReplaceBtn').disabled = !hasAnyData;
+
+    if (!hasAnyData) return;
+
+    var chips = [];
+    if (parsed.clientName) chips.push('Client: ' + parsed.clientName);
+    if (parsed.location) chips.push('Location: ' + parsed.location);
+    if (parsed.clientMobile) chips.push('Mobile: ' + parsed.clientMobile);
+    if (parsed.freight) chips.push('Freight: ₹' + parsed.freight);
+    if (parsed.discount) chips.push('Discount: ₹' + parsed.discount);
+
+    $('aiDetectedMeta').innerHTML = chips.map(function(c) {
+      return '<span class="ai-chip">' + esc(c) + '</span>';
+    }).join('');
+
+    $('aiDetectedRows').innerHTML = parsed.items.length
+      ? parsed.items.map(function(it) {
+          return '<tr><td>' + esc(it.description) + '</td><td>' + esc(it.qty) + '</td><td>' + (it.rate !== '' ? esc(it.rate) : '—') + '</td></tr>';
+        }).join('')
+      : '<tr><td colspan="3" style="color:#64748b;text-align:center">No items detected yet</td></tr>';
+  }
+
+  function applyAiParsedToMemo(replaceAll) {
+    if (!latestAiParsed) return;
+    if (replaceAll) {
+      $('clientName').value = latestAiParsed.clientName || '';
+      $('location').value = latestAiParsed.location || '';
+      $('clientMobile').value = latestAiParsed.clientMobile || '';
+      $('freightCharge').value = latestAiParsed.freight || '';
+      $('discountAmount').value = latestAiParsed.discount || '';
+      items = latestAiParsed.items.length
+        ? latestAiParsed.items.map(function(x) { return Object.assign({}, x); })
+        : [{description: '', qty: 1, rate: ''}];
+    } else {
+      if (latestAiParsed.clientName && !$('clientName').value.trim()) $('clientName').value = latestAiParsed.clientName;
+      if (latestAiParsed.location && !$('location').value.trim()) $('location').value = latestAiParsed.location;
+      if (latestAiParsed.clientMobile && !$('clientMobile').value.trim()) $('clientMobile').value = latestAiParsed.clientMobile;
+      if (latestAiParsed.freight) $('freightCharge').value = latestAiParsed.freight;
+      if (latestAiParsed.discount) $('discountAmount').value = latestAiParsed.discount;
+      if (latestAiParsed.items.length) {
+        var isSingleEmpty = items.length === 1 && !items[0].description.trim() && (items[0].rate === '' || !Number(items[0].rate));
+        var cloned = latestAiParsed.items.map(function(x) { return Object.assign({}, x); });
+        items = isSingleEmpty ? cloned : items.concat(cloned);
+      }
+    }
+    renderEditors();
+    renderAllPages(true);
+    closeAiModal();
+  }
+
+  function switchAiTab(tabName) {
+    activeAiTab = tabName;
+    document.querySelectorAll('.ai-tab').forEach(function(btn) {
+      btn.classList.toggle('active', btn.dataset.aiTab === tabName);
+    });
+    $('aiPaneText').hidden = tabName !== 'text';
+    $('aiPaneVoice').hidden = tabName !== 'voice';
+    $('aiPanePhoto').hidden = tabName !== 'photo';
+    updateAiPreviewFromActiveSource();
+  }
+
+  function stopVoiceRecognition() {
+    if (speechRec && isRecordingVoice) {
+      try { speechRec.stop(); } catch (e) {}
+    }
+    isRecordingVoice = false;
+    $('aiMicBtn').classList.remove('recording');
+    $('aiVoiceStatus').textContent = 'Tap Mic & Speak Order';
+  }
+
+  function closeAiModal() {
+    stopVoiceRecognition();
+    $('aiModal').hidden = true;
+  }
+
+  $('openAiModalBtn').addEventListener('click', function() {
+    $('aiModal').hidden = false;
+    switchAiTab('text');
+    setTimeout(function() { $('aiRawText').focus(); }, 60);
+  });
+  $('closeAiModalBtn').addEventListener('click', closeAiModal);
+  $('aiModal').addEventListener('click', function(e) {
+    if (e.target === $('aiModal')) closeAiModal();
+  });
+
+  document.querySelectorAll('.ai-tab').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      stopVoiceRecognition();
+      switchAiTab(btn.dataset.aiTab);
+    });
+  });
+
+  $('aiRawText').addEventListener('input', updateAiPreviewFromActiveSource);
+  $('aiVoiceTranscript').addEventListener('input', updateAiPreviewFromActiveSource);
+  $('aiPhotoExtractedText').addEventListener('input', updateAiPreviewFromActiveSource);
+
+  $('aiApplyAddBtn').addEventListener('click', function() { applyAiParsedToMemo(false); });
+  $('aiApplyReplaceBtn').addEventListener('click', function() { applyAiParsedToMemo(true); });
+
+  // Voice Recognition Setup (Web Speech API)
+  $('aiMicBtn').addEventListener('click', function() {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      $('aiVoiceStatus').textContent = 'Voice input not supported in this browser. Type below instead.';
+      return;
+    }
+    if (isRecordingVoice) {
+      stopVoiceRecognition();
+      return;
+    }
+    speechRec = new SpeechRecognition();
+    speechRec.lang = 'en-IN';
+    speechRec.interimResults = true;
+    speechRec.continuous = true;
+
+    var baseText = $('aiVoiceTranscript').value.trim();
+    speechRec.onstart = function() {
+      isRecordingVoice = true;
+      $('aiMicBtn').classList.add('recording');
+      $('aiVoiceStatus').textContent = 'Listening… Speak order clearly (Tap again to stop)';
+    };
+    speechRec.onresult = function(event) {
+      var sessionText = '';
+      for (var i = 0; i < event.results.length; i++) {
+        sessionText += event.results[i][0].transcript + ' ';
+      }
+      $('aiVoiceTranscript').value = (baseText ? baseText + '\n' : '') + sessionText.trim();
+      updateAiPreviewFromActiveSource();
+    };
+    speechRec.onerror = function(ev) {
+      $('aiVoiceStatus').textContent = 'Mic error: ' + (ev.error || 'Could not capture audio');
+      stopVoiceRecognition();
+    };
+    speechRec.onend = function() {
+      stopVoiceRecognition();
+    };
+    speechRec.start();
+  });
+
+  // Photo OCR Scan Setup (Lazy-loads Tesseract.js on demand)
+  function ensureTesseractLoaded() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    return new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = function() { resolve(window.Tesseract); };
+      s.onerror = function() { reject(new Error('Could not load OCR engine. Check internet connection.')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  $('aiPhotoInput').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var prog = $('aiPhotoProgress');
+    prog.textContent = 'Loading AI Photo Scanner…';
+
+    ensureTesseractLoaded()
+      .then(function(Tesseract) {
+        prog.textContent = 'Scanning photo text (0%)…';
+        return Tesseract.recognize(file, 'eng', {
+          logger: function(m) {
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              prog.textContent = 'Scanning photo text (' + Math.round(m.progress * 100) + '%)…';
+            }
+          }
+        });
+      })
+      .then(function(res) {
+        var text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        prog.textContent = text ? 'Scan complete! Review or edit detected items below.' : 'No clear text detected. Try a brighter close-up photo.';
+        $('aiPhotoExtractedText').value = text;
+        updateAiPreviewFromActiveSource();
+      })
+      .catch(function(err) {
+        prog.textContent = err.message || 'Photo scan failed.';
+      });
+  });
+
+  /* ================= SEPARATE BUSINESS SUMMARY MODAL ================= */
+  var activeSummaryRange = 'all';
+
+  function renderSummaryModalData() {
+    var allList = Object.values(savedMemos || {});
+    var now = new Date();
+    var todayStr = today();
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var monthToken = months[now.getMonth()] + ' ' + now.getFullYear();
+
+    var filtered = allList.filter(function(m) {
+      var dStr = String(m.memoDate || '');
+      if (activeSummaryRange === 'today') return dStr === todayStr;
+      if (activeSummaryRange === 'month') return dStr.indexOf(monthToken) !== -1;
+      return true;
+    });
+
+    var totalSales = 0;
+    var paidTotal = 0;
+    var unpaidTotal = 0;
+    var partialReceivedTotal = 0;
+    var itemStats = {};
+
+    filtered.forEach(function(m) {
+      var net = Number(m.netTotal) || 0;
+      totalSales += net;
+      if (m.paymentStatus === 'paid') {
+        paidTotal += net;
+      } else if (m.paymentStatus === 'unpaid') {
+        unpaidTotal += net;
+      } else if (m.paymentStatus === 'partial') {
+        var adv = Math.max(0, Number(m.advanceAmount) || 0);
+        partialReceivedTotal += Math.min(net, adv);
+        if (net > adv) unpaidTotal += (net - adv);
+      }
+
+      if (Array.isArray(m.items)) {
+        m.items.forEach(function(it) {
+          var code = String(it.description || '').trim().toUpperCase();
+          if (!code) return;
+          var q = Math.max(0, Number(it.qty) || 0);
+          var r = Math.max(0, Number(it.rate) || 0);
+          if (!itemStats[code]) itemStats[code] = {code: code, qty: 0, amount: 0};
+          itemStats[code].qty += q;
+          itemStats[code].amount += q * r;
+        });
+      }
+    });
+
+    $('summaryKpiGrid').innerHTML =
+      '<div class="kpi-card highlight">' +
+        '<div class="kpi-label">Total Sales</div>' +
+        '<div class="kpi-val">₹' + money(totalSales) + '</div>' +
+        '<div class="kpi-sub">' + filtered.length + ' Cash Memo' + (filtered.length === 1 ? '' : 's') + '</div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-label">Paid / Received</div>' +
+        '<div class="kpi-val" style="color:#15803d">₹' + money(paidTotal + partialReceivedTotal) + '</div>' +
+        '<div class="kpi-sub">Marked Paid + Partial</div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-label">Unpaid / Pending</div>' +
+        '<div class="kpi-val" style="color:#b91c1c">₹' + money(unpaidTotal) + '</div>' +
+        '<div class="kpi-sub">Balance Receivable</div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-label">Unique Bearings</div>' +
+        '<div class="kpi-val">' + Object.keys(itemStats).length + '</div>' +
+        '<div class="kpi-sub">Distinct Item Codes</div>' +
+      '</div>';
+
+    var topItems = Object.values(itemStats)
+      .sort(function(a, b) { return b.qty - a.qty || b.amount - a.amount; })
+      .slice(0, 8);
+
+    $('summaryTopItems').innerHTML = topItems.length
+      ? topItems.map(function(it) {
+          return '<div class="top-item-row">' +
+            '<strong>' + esc(it.code) + '</strong>' +
+            '<span>' + it.qty + ' pcs • <strong>₹' + money(it.amount) + '</strong></span>' +
+          '</div>';
+        }).join('')
+      : '<div class="saved-empty">No items recorded in this period.</div>';
+  }
+
+  $('openSummaryModalBtn').addEventListener('click', function() {
+    flushPendingSaveSync();
+    renderSummaryModalData();
+    $('summaryModal').hidden = false;
+  });
+  $('closeSummaryModalBtn').addEventListener('click', function() {
+    $('summaryModal').hidden = true;
+  });
+  $('summaryModal').addEventListener('click', function(e) {
+    if (e.target === $('summaryModal')) $('summaryModal').hidden = true;
+  });
+  document.querySelectorAll('.sum-filter-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      activeSummaryRange = btn.dataset.sumRange;
+      document.querySelectorAll('.sum-filter-btn').forEach(function(b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderSummaryModalData();
+    });
+  });
+
+  /* ================= ITEM EDITORS & LIVE SHEET RENDER ================= */
   function renderEditors() {
     $('itemEditors').innerHTML = items.map(function(x, i) {
       var rateVal = (x.rate === '' || x.rate === null || x.rate === undefined) ? '' : esc(x.rate);
