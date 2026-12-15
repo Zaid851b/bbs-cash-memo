@@ -1,4 +1,4 @@
-const CACHE_NAME = "bastawala-erp-v3.0";
+const CACHE_NAME = "bastawala-erp-v3.2";
 const ASSETS = [
   "./",
   "./index.html",
