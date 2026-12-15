@@ -674,3 +674,154 @@ table.ledger-tbl tr:hover td { background: #f8fafc; }
   letter-spacing: 0.6px;
   margin-bottom: 6px;
 }
+
+/* ================= v3.5 PREMIUM POLISH & LIVE STICKY TOTAL BAR ================= */
+.controls {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+.controls::-webkit-scrollbar { width: 6px; }
+.controls::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 99px; }
+
+.live-total-banner {
+  background: linear-gradient(135deg, #081b33 0%, #102c52 100%);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 13px;
+  margin-bottom: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(8, 27, 51, 0.16);
+}
+.ltb-left { font-size: 11px; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.ltb-sub { font-size: 11px; color: #f8e29c; font-weight: 600; margin-top: 2px; }
+.ltb-amount {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8e29c;
+  letter-spacing: 0.3px;
+}
+
+.doc-mode-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-bottom: 11px;
+}
+.doc-pill-btn {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 9px;
+  padding: 9px 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+.doc-pill-btn:hover {
+  border-color: var(--navy);
+  background: #eef3f9;
+  transform: translateY(-1px);
+}
+.doc-pill-btn.active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+  box-shadow: 0 4px 12px rgba(8, 27, 51, 0.22);
+  border-bottom: 3px solid var(--gold);
+}
+
+.mode-context-card {
+  background: linear-gradient(135deg, #fdfbf4 0%, #f8f5ea 100%);
+  border: 1px solid var(--gold-border);
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.mode-context-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: #856108;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.convert-quote-btn {
+  border: 1px solid #081b33;
+  background: #081b33;
+  color: #f8e29c;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.convert-quote-btn:hover { filter: brightness(1.15); }
+
+/* ================= v4.0 EASE-TO-ACCESS TOOLBAR & COLLAPSIBLE PANELS ================= */
+.quick-action-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.qa-btn {
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: var(--navy);
+  border-radius: 7px;
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+.qa-btn:hover { background: #e2e8f0; border-color: var(--navy); }
+.qa-btn.accent { background: #fef9ec; border-color: var(--gold-border); color: #856108; }
+
+.dual-header-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.header-profile-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 4px solid var(--navy);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 10px 28px rgba(8, 27, 51, 0.07);
+}
+.header-profile-card.gst-card {
+  border-top-color: var(--gold);
+}
+.edit-hdr-shortcut {
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+  color: #f8e29c;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.edit-hdr-shortcut:hover { background: rgba(255,255,255,0.22); }
+@media (max-width: 960px) {
+  .dual-header-grid { grid-template-columns: 1fr; }
+}
