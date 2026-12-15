@@ -84,6 +84,24 @@
     </div>
     <input type="hidden" id="docTypeSelect" value="CASH MEMO">
 
+    <!-- Quick Access Toolbar -->
+    <div class="quick-action-strip">
+      <button type="button" class="qa-btn" id="qaNewDocBtn" title="Start Fresh Document">✨ New (+1)</button>
+      <button type="button" class="qa-btn" id="qaDuplicateBtn" title="Clone Current Document">📋 Clone</button>
+      <button type="button" class="qa-btn accent" id="qaEditHeaderBtn" title="Edit Cash Memo & GST Headers">🏢 Headers</button>
+      <button type="button" class="qa-btn" onclick="document.getElementById('printBtn').click()" title="Print / Save PDF">🖨️ Print</button>
+    </div>
+
+    <!-- Live Running Total Bar -->
+    <div class="live-total-banner">
+      <div>
+        <div class="ltb-left" id="ltbModeLabel">Cash Memo Net Total</div>
+        <div class="ltb-sub" id="ltbBreakdown">0 Items • Ready</div>
+        <button type="button" class="edit-hdr-shortcut" id="ltbEditHeaderBtn">✏️ Customize Header</button>
+      </div>
+      <div class="ltb-amount" id="ltbAmount">₹0.00</div>
+    </div>
+
     <div class="two">
       <div class="field">
         <label for="memoNo" id="docNoInputLabel">Memo Number</label>
@@ -150,7 +168,10 @@
 
     <!-- Context Panel B: Quotation Extra Fields (Auto-shown only in Quotation mode) -->
     <div class="mode-context-card" id="quoteContextBox" hidden>
-      <div class="mode-context-title">📋 Quotation Validity &amp; Terms</div>
+      <div class="mode-context-title">
+        <span>📋 Quotation Validity &amp; Terms</span>
+        <button type="button" class="convert-quote-btn" id="convertQuoteToBillBtn" title="Convert this Quotation into a Cash Memo or GST Bill">⚡ Convert to Bill</button>
+      </div>
       <div class="two">
         <div class="field" style="margin-bottom:6px">
           <label for="quoteValidity">Quotation Valid For</label>
@@ -519,8 +540,58 @@
   </div>
 </section>
 
-<!-- ================= WORKSPACE 6: TOOLS, WEIGHT CALCULATOR & SETTINGS ================= -->
+<!-- ================= WORKSPACE 6: DUAL HEADER SETTINGS, WEIGHT CALCULATOR & LOGS ================= -->
 <section class="workspace-section" id="ws-tools" hidden>
+  <div class="dual-header-grid" style="margin-bottom:18px">
+    <!-- Card 1: Cash Memo / Quotation / Challan Header -->
+    <div class="header-profile-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <h2 style="margin:0;font-size:18px;color:#081b33">🧾 Cash Memo / Estimate Header</h2>
+        <span class="badge-pill">Standard Profile</span>
+      </div>
+      <p class="hint">Used automatically when creating <strong>Cash Memos, Quotations, or Delivery Challans</strong>.</p>
+      <div class="two">
+        <div class="field"><label for="setCompanyName">Business / Shop Name</label><input id="setCompanyName" type="text"></div>
+        <div class="field"><label for="setCompanyPhone">Shop Phone / WhatsApp</label><input id="setCompanyPhone" type="text" placeholder="e.g. +91 98250..."></div>
+      </div>
+      <div class="field"><label for="setCompanySub">Tagline / City Line</label><input id="setCompanySub" type="text"></div>
+      <div class="two">
+        <div class="field"><label for="setUpiId">Cash Memo UPI ID</label><input id="setUpiId" type="text"></div>
+        <div class="field"><label for="setUpiPayee">UPI Payee Name</label><input id="setUpiPayee" type="text"></div>
+      </div>
+      <div class="field"><label for="setFooterNote">Bottom Footer Line</label><input id="setFooterNote" type="text"></div>
+      <button type="button" class="btn btn-primary" id="saveMemoHeaderBtn">💾 Save Cash Memo Header</button>
+    </div>
+
+    <!-- Card 2: Separate GST Tax Invoice Header -->
+    <div class="header-profile-card gst-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <h2 style="margin:0;font-size:18px;color:#081b33">🏛️ GST Tax Invoice Header</h2>
+        <button type="button" class="tbl-btn dup" id="copyMemoToGstBtn" title="Copy details from Cash Memo Header">Copy from Cash Memo</button>
+      </div>
+      <p class="hint">Saved separately — loads automatically whenever you switch to <strong>GST Tax Invoice</strong>.</p>
+      <div class="two">
+        <div class="field"><label for="setGstCompanyName">GST Registered Firm Name *</label><input id="setGstCompanyName" type="text"></div>
+        <div class="field"><label for="setGstCompanyGstin">Your Firm GSTIN *</label><input id="setGstCompanyGstin" type="text" placeholder="e.g. 24AAFCB1234A1Z5"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="setGstCompanySub">Tagline / Business Line</label><input id="setGstCompanySub" type="text"></div>
+        <div class="field"><label for="setGstStateCode">Home State &amp; Code</label><input id="setGstStateCode" type="text" value="24-Gujarat"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="setGstCompanyAddress">Full Registered Address</label><input id="setGstCompanyAddress" type="text" placeholder="Shop/Plot No, Area, Bhavnagar - 364001"></div>
+        <div class="field"><label for="setGstCompanyPhone">GST Invoice Phone</label><input id="setGstCompanyPhone" type="text" placeholder="e.g. +91 98250..."></div>
+      </div>
+      <div class="field"><label for="setGstBankDetails">Bank Name, A/C No &amp; IFSC (Shown on GST Bill)</label><input id="setGstBankDetails" type="text" placeholder="e.g. Kotak Mahindra Bank • A/C: 1234567890 • IFSC: KKBK000..."></div>
+      <div class="two">
+        <div class="field"><label for="setGstUpiId">GST Firm UPI ID</label><input id="setGstUpiId" type="text"></div>
+        <div class="field"><label for="setGstUpiPayee">GST UPI Payee Name</label><input id="setGstUpiPayee" type="text"></div>
+      </div>
+      <div class="field"><label for="setGstFooterNote">GST Invoice Footer / Declaration</label><input id="setGstFooterNote" type="text"></div>
+      <button type="button" class="btn btn-gold" id="saveGstHeaderBtn">💾 Save GST Tax Invoice Header</button>
+    </div>
+  </div>
+
   <div class="two">
     <div class="sw-card">
       <h2>⚖️ Bearing Weight Estimator (Shipping &amp; Freight)</h2>
@@ -547,28 +618,9 @@
     </div>
 
     <div class="sw-card">
-      <h2>🏢 Company, GSTIN &amp; UPI Settings</h2>
-      <p class="hint">Customize header details, phone number, GSTIN, and UPI QR payee synced across devices.</p>
-      <div class="two">
-        <div class="field"><label for="setCompanyName">Business Name</label><input id="setCompanyName" type="text"></div>
-        <div class="field"><label for="setCompanySub">Tagline / Address</label><input id="setCompanySub" type="text"></div>
-      </div>
-      <div class="two">
-        <div class="field"><label for="setCompanyPhone">Shop Phone / WhatsApp</label><input id="setCompanyPhone" type="text" placeholder="e.g. +91 98250..."></div>
-        <div class="field"><label for="setCompanyGstin">Your Firm GSTIN</label><input id="setCompanyGstin" type="text" placeholder="e.g. 24AAFCB..."></div>
-      </div>
-      <div class="two">
-        <div class="field"><label for="setUpiId">UPI ID</label><input id="setUpiId" type="text"></div>
-        <div class="field"><label for="setUpiPayee">UPI Payee Name</label><input id="setUpiPayee" type="text"></div>
-      </div>
-      <div class="field"><label for="setFooterNote">Bottom Footer Line</label><input id="setFooterNote" type="text"></div>
-      <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 Save Profile &amp; Sync</button>
+      <div class="section-title" style="margin-top:0"><span>📜 Recent Activity &amp; Audit Trail</span></div>
+      <div class="top-items-list" id="auditLogList" style="max-height:240px;overflow-y:auto"></div>
     </div>
-  </div>
-
-  <div class="sw-card">
-    <div class="section-title" style="margin-top:0"><span>📜 Recent Activity &amp; Audit Trail</span></div>
-    <div class="top-items-list" id="auditLogList"></div>
   </div>
 </section>
 
