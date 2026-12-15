@@ -21,9 +21,12 @@
   --line:#b8c5d6;
   --ink:#0f172a;
   --muted:#475569;
+  --edit-amber:#d97706;
+  --edit-bg:#fffbeb;
+  --edit-border:#f59e0b;
 }
 *{box-sizing:border-box}
-body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans-serif}
+body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans-serif;overscroll-behavior-x:none}
 
 /* ================= TOP WORKSPACE SWITCHER BAR ================= */
 .workspace-nav{
@@ -34,6 +37,10 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   top:0;
   z-index:100;
   box-shadow:0 6px 20px rgba(8,27,51,.18);
+  transition:background .2s ease,border-color .2s ease;
+}
+.workspace-nav.is-editing-nav{
+  border-bottom-color:#f59e0b;
 }
 .workspace-nav-inner{
   max-width:1280px;
@@ -41,7 +48,7 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:12px;
+  gap:10px;
   flex-wrap:wrap;
 }
 .ws-brand{
@@ -52,7 +59,7 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
 }
 .ws-brand-title{
   font-family:'Plus Jakarta Sans',sans-serif;
-  font-size:16px;
+  font-size:15.5px;
   font-weight:800;
   letter-spacing:.3px;
 }
@@ -63,10 +70,11 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
 }
 .ws-tabs{
   display:flex;
-  gap:8px;
+  gap:6px;
   background:rgba(255,255,255,.1);
   padding:4px;
   border-radius:10px;
+  flex-wrap:wrap;
 }
 .ws-tab-btn{
   border:0;
@@ -75,7 +83,7 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   font-family:'Plus Jakarta Sans',sans-serif;
   font-size:13px;
   font-weight:700;
-  padding:7px 14px;
+  padding:7px 13px;
   border-radius:7px;
   cursor:pointer;
   display:inline-flex;
@@ -90,6 +98,79 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   color:var(--navy);
   box-shadow:0 2px 8px rgba(0,0,0,.18);
 }
+.swipe-hint-bar{
+  display:none;
+  background:#eff6ff;
+  color:#1e3a8a;
+  font-size:11px;
+  font-weight:700;
+  text-align:center;
+  padding:4px 10px;
+  border-bottom:1px solid #dbeafe;
+  letter-spacing:.2px;
+}
+@media(max-width:900px){
+  .swipe-hint-bar{display:block}
+}
+
+/* ================= EDITING MODE BANNER ================= */
+.edit-mode-banner{
+  background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);
+  border:2px solid #f59e0b;
+  border-left:5px solid #d97706;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:12px;
+  box-shadow:0 6px 16px rgba(217,119,6,.14);
+}
+.edit-mode-banner[hidden]{display:none!important}
+.edit-mode-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.edit-mode-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:#d97706;
+  color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11px;
+  font-weight:800;
+  padding:3px 9px;
+  border-radius:99px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+}
+.edit-mode-title{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13.5px;
+  font-weight:800;
+  color:#78350f;
+  margin-top:5px;
+}
+.edit-mode-sub{
+  font-size:11.5px;
+  color:#92400e;
+  margin-top:2px;
+  line-height:1.35;
+}
+.btn-new-khata{
+  background:var(--navy);
+  color:#fff;
+  border:0;
+  border-radius:7px;
+  padding:7px 11px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+  box-shadow:0 3px 10px rgba(8,27,51,.2);
+}
+.btn-new-khata:hover{filter:brightness(1.12)}
 
 .app{
   max-width:1280px;margin:18px auto;padding:0 18px;
@@ -99,7 +180,12 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
 .controls{
   background:#fff;border:1px solid #cfd9e6;border-radius:14px;padding:18px;
   box-shadow:0 12px 32px rgba(8,27,51,.09);position:sticky;top:72px;
-  max-height:calc(100vh - 88px);overflow-y:auto
+  max-height:calc(100vh - 88px);overflow-y:auto;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.controls.is-editing-panel{
+  border:2px solid #f59e0b;
+  box-shadow:0 12px 32px rgba(217,119,6,.16);
 }
 .controls h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;color:var(--navy);margin:0 0 3px;font-weight:800}
 .hint{font-size:12px;color:#64748b;margin:0 0 12px;line-height:1.4}
@@ -114,23 +200,24 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 .inv-row{display:grid;grid-template-columns:1fr auto;gap:8px}
 .mini-btn{
   border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:7px;
-  padding:0 15px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+  padding:0 13px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
   letter-spacing:.3px
 }
 .mini-btn:hover{filter:brightness(1.12)}
 .section-title{
   font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:var(--navy);
   border-bottom:1px solid #e2e8f0;padding:10px 0 6px;margin:10px 0 10px;
-  display:flex;justify-content:space-between;align-items:center
+  display:flex;justify-content:space-between;align-items:center;gap:6px
 }
 .badge-pill{
   background:var(--navy);color:#fff;font-size:11px;font-weight:700;
-  padding:2px 9px;border-radius:99px
+  padding:2px 9px;border-radius:99px;white-space:nowrap
 }
 .badge-pill.saved{background:#15803d}
 .badge-pill.syncing{background:#b45309}
 .badge-pill.offline{background:#475569}
 .badge-pill.locked{background:#b91c1c}
+.badge-pill.editing{background:#d97706}
 
 .item-editor{
   display:grid;
@@ -164,11 +251,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 .btn{width:100%;border:0;border-radius:8px;padding:10px 12px;font-weight:700;font-size:13px;cursor:pointer;transition:filter .15s ease;display:flex;align-items:center;justify-content:center;gap:7px}
 .btn-whatsapp{background:#16a34a;color:#fff;margin-top:10px;box-shadow:0 4px 12px rgba(22,163,74,.25)}
 .btn-primary{background:var(--navy);color:#fff;margin-top:8px}
+.btn-amber{background:#d97706;color:#fff;margin-top:8px}
 .btn-secondary{background:#edf2f7;color:var(--navy);border:1px solid #cbd5e1}
 .btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:8px}
 .btn-ghost{background:#fff;color:#475569;border:1px solid #cbd5e1;padding:7px 8px;font-size:12px;margin-top:6px}
 .btn-bulk-add{background:var(--navy);color:#fff;border:1px solid var(--navy);padding:7px 8px;font-size:12px;margin-top:6px}
-.btn-sheet-sync{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:8px 10px;font-size:12px;margin-top:6px}
+.btn-sheet-sync{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:9px 12px;font-size:12.5px;margin-top:6px}
 .btn:hover{filter:brightness(.96)}
 .btn:disabled{opacity:.65;cursor:not-allowed}
 .file-note{font-size:11px;color:#64748b;margin-top:4px;line-height:1.35}
@@ -177,45 +265,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 .bulk-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px;margin-top:8px}
 .bulk-box textarea{font-size:13px;resize:vertical;min-height:56px}
 .status-box{background:#f8fafc;border:1px solid #dbe4ef;border-radius:8px;padding:10px;margin-bottom:10px}
-
-.search-wrap{position:relative}
-.search-wrap input{padding-right:32px}
-.search-clear{
-  position:absolute;right:8px;top:50%;transform:translateY(-50%);
-  border:0;background:#e2e8f0;color:#334155;border-radius:99px;
-  width:20px;height:20px;font-size:13px;font-weight:800;line-height:1;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0
-}
-.search-clear:hover{background:#cbd5e1}
-.saved-list{
-  max-height:215px;overflow-y:auto;border:1px solid #dbe4ef;border-radius:8px;
-  background:#ffffff;margin-top:6px;box-shadow:0 4px 12px rgba(8,27,51,.06)
-}
-.saved-item{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
-  padding:8px 10px;border-bottom:1px solid #e2e8f0;background:#fff;transition:background .12s
-}
-.saved-item:last-child{border-bottom:none}
-.saved-item:hover{background:#f1f5f9}
-.saved-item.active{background:#f8f3e3;border-left:3.5px solid var(--gold)}
-.saved-meta{min-width:0;flex:1;cursor:pointer}
-.saved-title{font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.saved-sub{font-size:11px;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.saved-match-tag{
-  display:inline-block;margin-top:3px;padding:2px 6px;border-radius:4px;
-  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
-  font-size:10.5px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
-}
-.saved-actions{display:flex;gap:4px;flex:none}
-.saved-open{
-  border:1px solid var(--navy);background:var(--navy);color:#fff;
-  border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer
-}
-.saved-del{
-  border:1px solid #fecaca;background:#fff1f2;color:#b91c1c;
-  border-radius:5px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer
-}
-.saved-empty{padding:11px;text-align:center;font-size:12px;color:#64748b}
 
 /* ================= DEDICATED FULL-SCREEN SUMMARY & LEDGER VIEW ================= */
 .summary-workspace{
@@ -258,6 +307,34 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
   gap:10px;
   align-items:end;
 }
+.search-input-wrap{
+  position:relative;
+}
+.search-input-wrap input{
+  padding-right:34px;
+}
+.search-reset-btn{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  border:0;
+  background:#e2e8f0;
+  color:#334155;
+  border-radius:99px;
+  width:22px;
+  height:22px;
+  font-size:14px;
+  font-weight:800;
+  line-height:1;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+}
+.search-reset-btn:hover{background:#cbd5e1}
+
 .kpi-strip{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -313,6 +390,7 @@ table.ledger-tbl td{
   vertical-align:middle;
 }
 table.ledger-tbl tr:hover td{background:#f8fafc}
+table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
 .status-chip{
   display:inline-block;
   padding:2px 8px;
@@ -343,6 +421,12 @@ table.ledger-tbl tr:hover td{background:#f8fafc}
   border-color:var(--navy);
 }
 .tbl-btn.edit:hover{filter:brightness(1.12)}
+.tbl-btn.del{
+  background:#fff1f2;
+  color:#b91c1c;
+  border-color:#fecaca;
+}
+.tbl-btn.del:hover{background:#ffe4e6}
 
 /* Inline Memo Reader Drawer inside Summary View */
 .reader-panel{
@@ -390,6 +474,50 @@ table.ledger-tbl tr:hover td{background:#f8fafc}
 }
 .top-item-row:hover{background:#f8fafc}
 .top-item-row:last-child{border-bottom:none}
+.saved-empty{padding:11px;text-align:center;font-size:12px;color:#64748b}
+
+/* ================= WORKSPACE 3: SETTINGS & BACKUP TAB ================= */
+.settings-workspace{
+  max-width:960px;
+  margin:18px auto 36px;
+  padding:0 18px;
+}
+.settings-workspace[hidden]{display:none!important}
+.settings-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  align-items:start;
+}
+.settings-card{
+  background:#fff;
+  border:1px solid #cfd9e6;
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 12px 32px rgba(8,27,51,.08);
+}
+.settings-card h3{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:16px;
+  font-weight:800;
+  color:var(--navy);
+  margin:0 0 4px;
+}
+.sig-preview-box{
+  margin-top:8px;
+  border:1px dashed #cbd5e1;
+  border-radius:8px;
+  background:#f8fafc;
+  padding:10px;
+  min-height:74px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.sig-preview-box img{
+  max-height:64px;
+  max-width:100%;
+}
 
 /* ================= PIN MODAL OVERLAY ================= */
 .modal-overlay{
@@ -408,11 +536,11 @@ table.ledger-tbl tr:hover td{background:#f8fafc}
 .pin-bar{
   display:flex;justify-content:space-between;align-items:center;
   background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;
-  padding:6px 10px;margin-top:8px;font-size:11.5px;font-weight:700;color:#334155
+  padding:8px 11px;margin-top:10px;font-size:12px;font-weight:700;color:#334155
 }
 .pin-bar button{
   border:1px solid #cbd5e1;background:#fff;color:var(--navy);
-  border-radius:5px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer
+  border-radius:5px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer
 }
 
 /* ================= RESPONSIVE LIVE PREVIEW WRAPPER ================= */
@@ -512,7 +640,15 @@ table.ledger-tbl tr:hover td{background:#f8fafc}
   white-space:nowrap;
   z-index:3;
 }
-.status-seal.paid{color:#15803d;border-color:#16a34a;background:rgba(220,252,231,0.72)}
+.status-seal.paid{
+  left:36px;
+  bottom:54px;
+  padding:10px 26px;
+  font-size:26px;
+  color:#15803d;
+  border-color:#16a34a;
+  background:rgba(220,252,231,0.85);
+}
 .status-seal.unpaid{color:#b91c1c;border-color:#dc2626;background:rgba(254,226,226,0.72)}
 
 .table-wrap{margin-top:10px}
@@ -534,7 +670,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   font-family:'Inter',sans-serif;height:39px;border-top:1px solid #d3dce8;border-bottom:1px solid #d3dce8;
   border-left:1px solid #b8c5d6;border-right:1px solid #b8c5d6;
   padding:4px 11px;font-size:16.5px;font-weight:500;color:#0f172a;letter-spacing:0;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  vertical-align:middle;
 }
 .items.rows-12 tbody td{height:38.5px}
 .items.rows-11 tbody td{height:38.5px}
@@ -543,6 +680,47 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 .items tbody td:nth-child(1),.items tbody td:nth-child(3){text-align:center}
 .items tbody td:nth-child(4),.items tbody td:nth-child(5){text-align:right;font-weight:600}
 .items tbody td:nth-child(2){font-weight:600;color:#111827;padding-left:12px}
+
+/* Smart Auto-Fit Classes for Medium & Long Item Descriptions (Never below 13px) */
+.items tbody td.desc-med{
+  font-size:14.5px;
+  padding-left:10px;
+  padding-right:8px;
+}
+.items tbody td.desc-sm{
+  font-size:13.2px;
+  padding-left:9px;
+  padding-right:7px;
+  letter-spacing:-0.15px;
+}
+.items tbody td.desc-wrap-2{
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  font-size:13.2px;
+  line-height:1.22;
+  padding:5px 9px 5px 11px;
+  height:78px;
+  word-break:break-word;
+}
+.items.rows-12 tbody td.desc-wrap-2,
+.items.rows-11 tbody td.desc-wrap-2{
+  height:77px;
+}
+.items tbody td.desc-wrap-3{
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  font-size:13px;
+  line-height:1.2;
+  padding:6px 9px 6px 11px;
+  height:117px;
+  word-break:break-word;
+}
+.items.rows-12 tbody td.desc-wrap-3,
+.items.rows-11 tbody td.desc-wrap-3{
+  height:115.5px;
+}
 
 .items tfoot td{
   font-family:'Inter',sans-serif;
@@ -721,7 +899,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 }
 @media print{
   html,body{margin:0;padding:0;background:#fff;width:794px;height:auto;overflow:visible}
-  .workspace-nav,.controls,.modal-overlay,.summary-workspace{display:none!important}
+  .workspace-nav,.swipe-hint-bar,.controls,.modal-overlay,.summary-workspace,.settings-workspace{display:none!important}
   .app{display:block!important;margin:0;padding:0;max-width:none;width:794px}
   .preview-wrap{padding:0;margin:0;overflow:visible;gap:0;display:block}
   .sheet-scaler{width:794px!important;height:1058px!important;margin:0;padding:0;page-break-after:always;break-after:page}
@@ -739,17 +917,22 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   .preview-wrap{width:100%}
   .sw-controls-grid{grid-template-columns:1fr 1fr}
   .kpi-strip{grid-template-columns:1fr 1fr}
+  .settings-grid{grid-template-columns:1fr}
 }
 @media(max-width:560px){
   .sw-controls-grid{grid-template-columns:1fr}
   .kpi-strip{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .item-editor{grid-template-columns:minmax(0,1fr) 48px 80px 30px;gap:5px}
+  .item-editor input{font-size:13.5px;padding:7px 7px}
 }
 </style>
 </head>
 <body>
 
 <!-- Top Clean Workspace Navigation Bar -->
-<header class="workspace-nav">
+<header class="workspace-nav" id="workspaceNav">
   <div class="workspace-nav-inner">
     <div class="ws-brand">
       <div>
@@ -759,10 +942,12 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     </div>
     <div class="ws-tabs">
       <button type="button" class="ws-tab-btn active" id="navEditorBtn">📝 Memo Editor</button>
-      <button type="button" class="ws-tab-btn" id="navSummaryBtn">📊 Summary &amp; Ledger</button>
+      <button type="button" class="ws-tab-btn" id="navSummaryBtn">📊 Khata Summary</button>
+      <button type="button" class="ws-tab-btn" id="navSettingsBtn">⚙️ Settings</button>
     </div>
   </div>
 </header>
+<div class="swipe-hint-bar">👈 Swipe Left / Right to switch tabs (Editor ⇄ Khata Summary ⇄ Settings) 👉</div>
 
 <!-- Secret PIN Unlock Modal -->
 <div class="modal-overlay" id="pinModal" hidden>
@@ -777,15 +962,28 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 
 <!-- ================= WORKSPACE 1: MEMO EDITOR & LIVE PREVIEW ================= -->
 <div class="app" id="editorWorkspace">
-  <aside class="controls">
-    <h2>Cash Memo Editor</h2>
-    <p class="hint">PIN-protected sync with Google Sheet + local cache. 13 items per page (12 on final page with extra charges).</p>
+  <aside class="controls" id="editorControlsPanel">
+    <!-- Clear Visual Indicator When Editing an Existing Old Khata -->
+    <div class="edit-mode-banner" id="editModeBanner" hidden>
+      <div class="edit-mode-top">
+        <span class="edit-mode-badge">✏️ EDITING OLD KHATA</span>
+        <button type="button" class="btn-new-khata" id="bannerNewKhataBtn">+ New Khata</button>
+      </div>
+      <div class="edit-mode-title" id="editModeTitle">Editing Memo</div>
+      <div class="edit-mode-sub">Changes auto-save to this existing khata. Tap <strong>+ New Khata</strong> to create a fresh bill.</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px">
+      <h2 style="margin:0" id="editorMainHeading">New Cash Memo</h2>
+      <span class="badge-pill saved" id="savedStatusBadge">Loading…</span>
+    </div>
+    <p class="hint">13 items per page (long descriptions auto-fit without clipping). Synced with Google Sheet.</p>
 
     <div class="field">
       <label for="memoNo">Memo Number</label>
       <div class="inv-row">
         <input id="memoNo" type="text" value="MEMO-2026-01">
-        <button class="mini-btn" id="nextMemoBtn" type="button" title="Save current memo and start next memo">+1</button>
+        <button class="mini-btn" id="nextMemoBtn" type="button" title="Save current memo and start a brand new khata">+ New Khata</button>
       </div>
     </div>
 
@@ -835,7 +1033,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         <label for="paymentStatus">Payment Status</label>
         <select id="paymentStatus">
           <option value="none" selected>None (Standard Memo — No Stamp)</option>
-          <option value="paid">PAID</option>
+          <option value="paid">PAID (Hides UPI QR)</option>
           <option value="unpaid">UNPAID</option>
           <option value="partial">PARTIAL RECEIVED</option>
         </select>
@@ -845,50 +1043,6 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         <input id="advanceAmount" type="number" min="0" step="0.01" value="" placeholder="Enter received amount">
         <div class="file-note">If received exceeds net total, excess shows as Jama (+₹).</div>
       </div>
-    </div>
-
-    <div class="section-title">
-      <span>Saved Memos &amp; Google Sheet</span>
-      <span class="badge-pill saved" id="savedStatusBadge">Loading…</span>
-    </div>
-    <div class="status-box">
-      <div class="field" style="margin-bottom:4px">
-        <div class="search-wrap">
-          <input id="memoSearch" type="text" placeholder="Search Memo No, Client, Mobile, or Item / Bearing…">
-          <button type="button" class="search-clear" id="clearSearchBtn" hidden title="Clear search">×</button>
-        </div>
-      </div>
-      <div class="saved-list" id="savedMemosList" hidden></div>
-
-      <button class="btn btn-sheet-sync" id="syncSheetBtn" type="button">Sync All Records with Google Sheet</button>
-      <div class="two" style="margin-top:6px">
-        <button class="btn btn-secondary" id="exportBackupBtn" type="button" style="font-size:12px;padding:8px">Export JSON</button>
-        <button class="btn btn-secondary" id="importBackupBtn" type="button" style="font-size:12px;padding:8px">Import JSON</button>
-      </div>
-      <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
-
-      <div class="pin-bar">
-        <span id="pinStatusLabel">PIN Lock: Checking…</span>
-        <button type="button" id="changePinBtn">Change / Lock PIN</button>
-      </div>
-    </div>
-
-    <div class="section-title">UPI QR &amp; Signature</div>
-    <div class="field">
-      <label for="qrUpload">Custom QR Image (Optional)</label>
-      <input id="qrUpload" type="file" accept="image/*">
-      <button class="btn btn-ghost" id="clearQrBtn" type="button" hidden>Reset to Auto UPI QR</button>
-    </div>
-    <label class="check-row"><input id="lockQrAmount" type="checkbox">Lock exact amount in QR</label>
-    <div class="file-note" style="margin:-4px 0 8px">Unchecked: customer can enter/edit amount in their UPI app.</div>
-    <div class="field">
-      <label for="qrAmountOverride">QR Amount Override (₹)</label>
-      <input id="qrAmountOverride" type="number" min="0" step="0.01" placeholder="Calculated balance / total">
-    </div>
-    <div class="field">
-      <label for="signatureUpload">Signature Image</label>
-      <input id="signatureUpload" type="file" accept="image/*">
-      <button class="btn btn-ghost" id="clearSigBtn" type="button" hidden>Remove Saved Signature</button>
     </div>
 
     <button class="btn btn-whatsapp" id="shareWhatsappBtn" type="button">
@@ -902,24 +1056,28 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   <main class="preview-wrap" id="pagesContainer"></main>
 </div>
 
-<!-- ================= WORKSPACE 2: CLEAN FULL-PAGE SUMMARY & LEDGER ================= -->
+<!-- ================= WORKSPACE 2: KHATA SUMMARY & LEDGER ================= -->
 <section class="summary-workspace" id="summaryWorkspace" hidden>
   <div class="sw-card">
     <div class="sw-top-bar">
       <div>
-        <h2>📊 Cash Memo Summary, Ledger &amp; Item Analytics</h2>
-        <div class="hint" style="margin:2px 0 0">Synced with Google Sheet — filter by month, status, or bearing code, sort memos, read items, or edit directly.</div>
+        <h2>📊 Khata Summary, Ledger &amp; Item Analytics</h2>
+        <div class="hint" style="margin:2px 0 0">Search by memo, client, mobile, or bearing code. Open any khata to read or edit.</div>
       </div>
       <div class="sw-top-actions">
         <button type="button" class="btn btn-sheet-sync" id="swRefreshSheetBtn" style="width:auto;margin:0;padding:9px 14px;font-weight:800">🔄 Refresh from Sheet</button>
-        <button type="button" class="btn btn-primary" id="backToEditorBtn" style="width:auto;margin:0;padding:9px 16px">← Back to Memo Editor</button>
+        <button type="button" class="btn btn-secondary" id="summaryBackEditorBtn" style="width:auto;margin:0;padding:9px 14px">← Editor</button>
+        <button type="button" class="btn btn-primary" id="backToEditorBtn" style="width:auto;margin:0;padding:9px 16px">+ New Khata</button>
       </div>
     </div>
 
     <div class="sw-controls-grid">
       <div>
         <label for="ledgerSearchInput">Search Memo No, Client, Location, Mobile, or Bearing</label>
-        <input id="ledgerSearchInput" type="text" placeholder="Type e.g. 6208, Patel, Ahmedabad, MEMO-2026-05…">
+        <div class="search-input-wrap">
+          <input id="ledgerSearchInput" type="text" placeholder="Type e.g. 6208, Patel, Ahmedabad, MEMO-2026-05…">
+          <button type="button" class="search-reset-btn" id="clearLedgerSearchBtn" hidden title="Clear search text">×</button>
+        </div>
       </div>
       <div>
         <label for="ledgerMonthFilter">Filter by Month</label>
@@ -958,7 +1116,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     <!-- Left: Filtered & Sorted Memos Ledger Table -->
     <div class="sw-card" style="margin-bottom:0">
       <div class="section-title" style="margin-top:0">
-        <span>Filtered Cash Memos</span>
+        <span>Khata Records</span>
         <span class="badge-pill" id="swFilteredCountBadge">0 Memos</span>
       </div>
       <div class="ledger-table-wrap">
@@ -984,14 +1142,14 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       <div class="reader-panel" id="swReaderPanel" hidden>
         <div class="reader-head">
           <div>
-            <div style="font-size:11px;font-weight:800;color:#9c7410;letter-spacing:.6px">MEMO QUICK READER</div>
+            <div style="font-size:11px;font-weight:800;color:#9c7410;letter-spacing:.6px">KHATA QUICK READER</div>
             <h3 id="readerMemoTitle" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;color:var(--navy);margin:2px 0 0"></h3>
           </div>
           <button type="button" class="modal-close" id="closeReaderBtn" title="Close reader">×</button>
         </div>
         <div id="readerMemoBody"></div>
         <div class="two" style="margin-top:12px">
-          <button type="button" class="btn btn-primary" id="readerEditBtn" style="margin-top:0">✏️ Edit This Memo</button>
+          <button type="button" class="btn btn-amber" id="readerEditBtn" style="margin-top:0">✏️ Edit This Khata</button>
           <button type="button" class="btn btn-secondary" id="readerCloseBottomBtn">Close</button>
         </div>
       </div>
@@ -1003,6 +1161,69 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         </div>
         <div class="file-note" style="margin:-4px 0 8px">Tap any bearing code below to filter its memos.</div>
         <div class="top-items-list" id="swTopItemsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKSPACE 3: SETTINGS, QR, SIGNATURE & BACKUP ================= -->
+<section class="settings-workspace" id="settingsWorkspace" hidden>
+  <div class="sw-card">
+    <div class="sw-top-bar" style="margin-bottom:0">
+      <div>
+        <h2>⚙️ Studio Settings, QR, Signature &amp; Backup</h2>
+        <div class="hint" style="margin:2px 0 0">Configure UPI QR options, upload your signature, sync Google Sheet, or export/import JSON backups.</div>
+      </div>
+      <button type="button" class="btn btn-primary" id="settingsBackBtn" style="width:auto;margin:0;padding:9px 16px">← Back to Memo Editor</button>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+    <!-- Card 1: Google Sheet Sync, PIN & JSON Backup -->
+    <div class="settings-card">
+      <h3>☁️ Google Sheet Sync, PIN &amp; JSON Backup</h3>
+      <p class="hint">All memos sync automatically with your Google Sheet. Export a local JSON backup anytime.</p>
+
+      <button class="btn btn-sheet-sync" id="syncSheetBtn" type="button" style="font-weight:800">🔄 Sync All Records with Google Sheet</button>
+
+      <div class="two" style="margin-top:10px">
+        <button class="btn btn-secondary" id="exportBackupBtn" type="button">⬇️ Export JSON Backup</button>
+        <button class="btn btn-secondary" id="importBackupBtn" type="button">⬆️ Import JSON Backup</button>
+      </div>
+      <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
+
+      <div class="pin-bar">
+        <span id="pinStatusLabel">PIN Lock: Checking…</span>
+        <button type="button" id="changePinBtn">Change / Lock PIN</button>
+      </div>
+    </div>
+
+    <!-- Card 2: UPI QR & Authorized Signature -->
+    <div class="settings-card">
+      <h3>📲 UPI QR &amp; Authorized Signature</h3>
+      <p class="hint">Note: UPI QR is automatically hidden whenever a memo is marked as <strong>PAID</strong>.</p>
+
+      <div class="field">
+        <label for="qrUpload">Custom UPI QR Image (Optional)</label>
+        <input id="qrUpload" type="file" accept="image/*">
+        <button class="btn btn-ghost" id="clearQrBtn" type="button" hidden>Reset to Auto UPI QR</button>
+      </div>
+
+      <label class="check-row"><input id="lockQrAmount" type="checkbox">Lock exact amount in QR</label>
+      <div class="file-note" style="margin:-4px 0 10px">Unchecked: customer can enter/edit amount in their UPI app.</div>
+
+      <div class="field">
+        <label for="qrAmountOverride">QR Amount Override (₹)</label>
+        <input id="qrAmountOverride" type="number" min="0" step="0.01" placeholder="Calculated balance / total">
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="signatureUpload">Authorized Signature Image</label>
+        <input id="signatureUpload" type="file" accept="image/*">
+        <div class="sig-preview-box" id="settingsSigPreview">
+          <span class="file-note">No signature uploaded yet</span>
+        </div>
+        <button class="btn btn-ghost" id="clearSigBtn" type="button" hidden>Remove Saved Signature</button>
       </div>
     </div>
   </div>
@@ -1091,6 +1312,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   var sheetConnected = false;
   var isSyncingSheet = false;
   var lastContainerWidth = 0;
+  var activeTab = 'editor';
 
   window.onQrLibReady = function() {
     renderAllPages(false);
@@ -1157,6 +1379,46 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     return /^bearing\s*:/i.test(s) ? s : (/^[a-z0-9-]+$/i.test(s) ? 'Bearing: ' + s : s);
   }
 
+  /*
+   * Smart Auto-Fit Classifier for Item Description Column (~270px inner width):
+   * - <= 24 chars: single line at 16.5px (1 row slot)
+   * - 25..30 chars: single line at 14.5px (1 row slot)
+   * - 31..35 chars: single line at 13.2px (1 row slot — never below 13px)
+   * - 36..68 chars: wraps cleanly onto 2 lines at 13.2px (consumes 2 row slots = 78px)
+   * - > 68 chars: wraps cleanly onto 3 lines at 13px (consumes 3 row slots = 117px)
+   * Consuming exact row slots preserves total page height (1058px) so footer/QR never clip!
+   */
+  function classifyDescriptionLayout(formattedText) {
+    var len = String(formattedText || '').length;
+    if (len <= 24) return {cls: '', slots: 1};
+    if (len <= 30) return {cls: 'desc-med', slots: 1};
+    if (len <= 35) return {cls: 'desc-sm', slots: 1};
+    if (len <= 68) return {cls: 'desc-wrap-2', slots: 2};
+    return {cls: 'desc-wrap-3', slots: 3};
+  }
+
+  /* ================= EDITING MODE VISUAL STATE ================= */
+  function updateEditingModeUI() {
+    var isEditing = Boolean(activeSavedKey);
+    var banner = $('editModeBanner');
+    var panel = $('editorControlsPanel');
+    var nav = $('workspaceNav');
+    var heading = $('editorMainHeading');
+
+    if (banner) banner.hidden = !isEditing;
+    if (panel) panel.classList.toggle('is-editing-panel', isEditing);
+    if (nav) nav.classList.toggle('is-editing-nav', isEditing);
+
+    if (isEditing) {
+      var rec = savedMemos[activeSavedKey];
+      var party = rec && (rec.clientName || '').trim() ? ' — ' + rec.clientName.trim() : '';
+      if (heading) heading.textContent = 'Editing Old Khata';
+      if ($('editModeTitle')) $('editModeTitle').textContent = 'Editing: ' + activeSavedKey + party;
+    } else {
+      if (heading) heading.textContent = 'New Cash Memo';
+    }
+  }
+
   function computeTotals() {
     var activeItems = items.filter(function(x) {
       return String(x.description || '').trim() !== '' || (x.rate !== '' && x.rate !== null && x.rate !== undefined);
@@ -1197,31 +1459,64 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     };
   }
 
+  /*
+   * Row-Slot-Aware Pagination:
+   * Packs items onto pages based on the actual vertical row slots each item consumes
+   * (1 slot for single-line items, 2 slots for 2-line wrapped items, 3 slots for 3-line items),
+   * ensuring the final page never exceeds `lastPageCapacity` slots.
+   */
   function buildPaginatedChunks(activeItems, lastPageCapacity) {
     if (activeItems.length === 0) {
-      return [{items: [], capacity: lastPageCapacity}];
+      return [{items: [], usedSlots: 0, capacity: lastPageCapacity}];
     }
+
+    var enriched = activeItems.map(function(item) {
+      var formatted = formatDesc(item.description);
+      var layout = classifyDescriptionLayout(formatted);
+      return {
+        raw: item,
+        formatted: formatted,
+        cls: layout.cls,
+        slots: layout.slots
+      };
+    });
+
     var pages = [];
-    var idx = 0;
-    while (idx < activeItems.length) {
-      var remaining = activeItems.length - idx;
-      if (remaining <= lastPageCapacity) {
-        pages.push({items: activeItems.slice(idx), capacity: lastPageCapacity});
-        idx = activeItems.length;
-      } else {
-        pages.push({items: activeItems.slice(idx, idx + FULL_PAGE_ROWS), capacity: FULL_PAGE_ROWS});
-        idx += FULL_PAGE_ROWS;
+    var currentPageItems = [];
+    var currentSlots = 0;
+
+    for (var i = 0; i < enriched.length; i++) {
+      var entry = enriched[i];
+      if (currentSlots + entry.slots > FULL_PAGE_ROWS && currentPageItems.length > 0) {
+        pages.push({items: currentPageItems, usedSlots: currentSlots, capacity: FULL_PAGE_ROWS});
+        currentPageItems = [];
+        currentSlots = 0;
       }
+      currentPageItems.push(entry);
+      currentSlots += entry.slots;
     }
+    if (currentPageItems.length > 0) {
+      pages.push({items: currentPageItems, usedSlots: currentSlots, capacity: lastPageCapacity});
+    }
+
     var last = pages[pages.length - 1];
-    if (last.capacity !== lastPageCapacity) {
-      if (last.items.length > lastPageCapacity) {
-        var overflow = last.items.splice(lastPageCapacity);
-        pages.push({items: overflow, capacity: lastPageCapacity});
-      } else {
-        last.capacity = lastPageCapacity;
+    if (last.usedSlots > lastPageCapacity) {
+      var overflow = [];
+      var overflowSlots = 0;
+      while (last.items.length > 1 && last.usedSlots > lastPageCapacity) {
+        var popped = last.items.pop();
+        last.usedSlots -= popped.slots;
+        overflow.unshift(popped);
+        overflowSlots += popped.slots;
       }
+      last.capacity = FULL_PAGE_ROWS;
+      if (overflow.length > 0) {
+        pages.push({items: overflow, usedSlots: overflowSlots, capacity: lastPageCapacity});
+      }
+    } else {
+      last.capacity = lastPageCapacity;
     }
+
     return pages;
   }
 
@@ -1382,7 +1677,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     activeSavedKey = memoNo;
     hasUnsavedChanges = false;
     persistArchiveToLocal();
-    renderSavedMemosList();
+    updateEditingModeUI();
     if (!$('summaryWorkspace').hidden) renderSummaryWorkspace();
 
     if (syncRemote) {
@@ -1421,104 +1716,30 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     }
   });
 
-  /* ================= ITEM-WISE & MULTI-FIELD SAVED MEMO FILTER ================= */
-  function renderSavedMemosList() {
-    var container = $('savedMemosList');
-    var clearBtn = $('clearSearchBtn');
-    if (!container) return;
-
-    var rawQ = $('memoSearch').value || '';
-    var q = rawQ.trim().toLowerCase();
-    if (clearBtn) clearBtn.hidden = rawQ.length === 0;
-
-    if (!q) {
-      container.hidden = true;
-      container.innerHTML = '';
-      return;
-    }
-
-    container.hidden = false;
-    var currentNo = $('memoNo').value.trim();
-
-    var results = [];
-    Object.values(savedMemos)
-      .sort(function(a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); })
-      .forEach(function(m) {
-        var metaMatch =
-          String(m.memoNo || '').toLowerCase().indexOf(q) !== -1 ||
-          String(m.clientName || '').toLowerCase().indexOf(q) !== -1 ||
-          String(m.clientMobile || '').toLowerCase().indexOf(q) !== -1 ||
-          String(m.location || '').toLowerCase().indexOf(q) !== -1;
-
-        var matchedItems = Array.isArray(m.items)
-          ? m.items.filter(function(it) {
-              return String(it.description || '').toLowerCase().indexOf(q) !== -1;
-            })
-          : [];
-
-        if (metaMatch || matchedItems.length > 0) {
-          results.push({memo: m, matchedItems: matchedItems});
-        }
-      });
-
-    if (!results.length) {
-      container.innerHTML = '<div class="saved-empty">No saved memo or item matching "' + esc(rawQ.trim()) + '".</div>';
-      return;
-    }
-
-    container.innerHTML = results.map(function(entry) {
-      var m = entry.memo;
-      var isCurrent = String(m.memoNo || '').trim() === currentNo;
-      var clientLabel = (m.clientName || '').trim() || 'Walk-in Client';
-      var mobilePart = (m.clientMobile || '').trim() ? ' • ' + m.clientMobile.trim() : '';
-      var totalPart = Number.isFinite(Number(m.netTotal)) ? ' • ₹' + money(m.netTotal) : '';
-
-      var itemBadgeHtml = '';
-      if (entry.matchedItems.length > 0) {
-        var summaryStr = entry.matchedItems.map(function(it) {
-          var qVal = Number(it.qty) || 0;
-          var rVal = Number(it.rate) || 0;
-          return String(it.description || '').trim() + ' (Qty: ' + qVal + (rVal ? ' @ ₹' + money(rVal) : '') + ')';
-        }).join(', ');
-        itemBadgeHtml = '<div class="saved-match-tag">Item: ' + esc(summaryStr) + '</div>';
-      }
-
-      return '<div class="saved-item ' + (isCurrent ? 'active' : '') + '" data-no="' + esc(m.memoNo) + '">' +
-        '<div class="saved-meta">' +
-          '<div class="saved-title">' + esc(m.memoNo) + ' — ' + esc(clientLabel) + '</div>' +
-          '<div class="saved-sub">' + esc(m.memoDate || '') + esc(mobilePart) + esc(totalPart) + '</div>' +
-          itemBadgeHtml +
-        '</div>' +
-        '<div class="saved-actions">' +
-          '<button type="button" class="saved-open">Open</button>' +
-          '<button type="button" class="saved-del" title="Delete saved memo">×</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    container.querySelectorAll('.saved-item').forEach(function(row) {
-      var no = row.dataset.no;
-      var loadFn = function() { loadSavedMemo(no); };
-      row.querySelector('.saved-meta').addEventListener('click', loadFn);
-      row.querySelector('.saved-open').addEventListener('click', loadFn);
-      row.querySelector('.saved-del').addEventListener('click', function(e) {
-        e.stopPropagation();
-        clearTimeout(saveTimer);
-        hasUnsavedChanges = false;
-        if (activeSavedKey === no) activeSavedKey = '';
-        delete savedMemos[no];
-        persistArchiveToLocal();
-        renderSavedMemosList();
-        if (hasRemoteApi() && currentPin) {
-          refreshSavedStatusBadge('syncing');
-          callSheetApi({action: 'delete', memoNo: no})
-            .then(function(res) { sheetConnected = Boolean(res && res.ok); refreshSavedStatusBadge('idle'); })
-            .catch(function() { if (currentPin) refreshSavedStatusBadge('idle'); });
-        } else {
-          refreshSavedStatusBadge('idle');
-        }
-      });
-    });
+  function startBrandNewKhata() {
+    clearTimeout(saveTimer);
+    captureCurrentMemoSnapshot(true);
+    activeSavedKey = '';
+    hasUnsavedChanges = false;
+    var latestNo = getLatestSavedMemoNumber();
+    $('memoNo').value = latestNo ? getNextAvailableMemoNumber(latestNo) : defaultStartMemoNo();
+    $('memoDate').value = today();
+    $('clientName').value = '';
+    $('location').value = '';
+    $('clientMobile').value = '';
+    $('freightCharge').value = '';
+    $('discountAmount').value = '';
+    $('paymentStatus').value = 'none';
+    $('advanceAmount').value = '';
+    $('advanceWrap').hidden = true;
+    qrOverrideEdited = false;
+    $('qrAmountOverride').value = '';
+    items = [{description: '', qty: 1, rate: ''}];
+    updateEditingModeUI();
+    renderEditors();
+    renderAllPages(false);
+    refreshSavedStatusBadge('idle');
+    switchWorkspace('editor');
   }
 
   function loadSavedMemo(memoNo) {
@@ -1528,6 +1749,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     clearTimeout(saveTimer);
     var cleanKey = String(rec.memoNo || memoNo).trim();
     activeSavedKey = cleanKey;
+    hasUnsavedChanges = false;
     $('memoNo').value = cleanKey;
     $('memoDate').value = rec.memoDate || today();
     $('clientName').value = rec.clientName || '';
@@ -1549,11 +1771,43 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       qrOverrideEdited = false;
       $('qrAmountOverride').value = '';
     }
-    $('memoSearch').value = '';
+    updateEditingModeUI();
     renderEditors();
     renderAllPages(false);
-    renderSavedMemosList();
     switchWorkspace('editor');
+  }
+
+  function deleteSavedMemoByNo(no) {
+    if (!no || !savedMemos[no]) return;
+    if (!confirm('Delete saved khata ' + no + '?')) return;
+    clearTimeout(saveTimer);
+    hasUnsavedChanges = false;
+    var wasActive = activeSavedKey === no;
+    delete savedMemos[no];
+    persistArchiveToLocal();
+
+    if (currentReadingMemoNo === no) {
+      currentReadingMemoNo = '';
+      $('swReaderPanel').hidden = true;
+    }
+
+    if (wasActive) {
+      startBrandNewKhata();
+    }
+
+    if (!$('summaryWorkspace').hidden) {
+      populateMonthFilterDropdown();
+      renderSummaryWorkspace();
+    }
+
+    if (hasRemoteApi() && currentPin) {
+      refreshSavedStatusBadge('syncing');
+      callSheetApi({action: 'delete', memoNo: no})
+        .then(function(res) { sheetConnected = Boolean(res && res.ok); refreshSavedStatusBadge('idle'); })
+        .catch(function() { if (currentPin) refreshSavedStatusBadge('idle'); });
+    } else {
+      refreshSavedStatusBadge('idle');
+    }
   }
 
   function downloadJsonBackupFile(filename) {
@@ -1588,26 +1842,69 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     });
   }
 
-  /* ================= WORKSPACE NAVIGATION (EDITOR vs FULL SUMMARY) ================= */
-  function switchWorkspace(target) {
-    var isSummary = target === 'summary';
-    $('editorWorkspace').hidden = isSummary;
-    $('summaryWorkspace').hidden = !isSummary;
-    $('navEditorBtn').classList.toggle('active', !isSummary);
-    $('navSummaryBtn').classList.toggle('active', isSummary);
+  /* ================= WORKSPACE NAVIGATION (EDITOR / SUMMARY / SETTINGS) ================= */
+  var TAB_ORDER = ['editor', 'summary', 'settings'];
 
-    if (isSummary) {
+  function switchWorkspace(target) {
+    if (TAB_ORDER.indexOf(target) === -1) target = 'editor';
+    activeTab = target;
+
+    $('editorWorkspace').hidden = target !== 'editor';
+    $('summaryWorkspace').hidden = target !== 'summary';
+    $('settingsWorkspace').hidden = target !== 'settings';
+
+    $('navEditorBtn').classList.toggle('active', target === 'editor');
+    $('navSummaryBtn').classList.toggle('active', target === 'summary');
+    $('navSettingsBtn').classList.toggle('active', target === 'settings');
+
+    if (target === 'summary') {
       flushPendingSaveSync();
       populateMonthFilterDropdown();
       renderSummaryWorkspace();
-    } else {
+    } else if (target === 'editor') {
       fitPreviewSheets(true);
     }
+    window.scrollTo({top: 0, behavior: 'smooth'});
   }
 
   $('navEditorBtn').addEventListener('click', function() { switchWorkspace('editor'); });
   $('navSummaryBtn').addEventListener('click', function() { switchWorkspace('summary'); });
-  $('backToEditorBtn').addEventListener('click', function() { switchWorkspace('editor'); });
+  $('navSettingsBtn').addEventListener('click', function() { switchWorkspace('settings'); });
+  $('summaryBackEditorBtn').addEventListener('click', function() { switchWorkspace('editor'); });
+  $('backToEditorBtn').addEventListener('click', function() { startBrandNewKhata(); });
+  $('settingsBackBtn').addEventListener('click', function() { switchWorkspace('editor'); });
+
+  /* ================= TOUCH SWIPE GESTURE BETWEEN TABS ================= */
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var touchIgnore = false;
+
+  document.addEventListener('touchstart', function(e) {
+    if (!e.touches || e.touches.length !== 1) {
+      touchIgnore = true;
+      return;
+    }
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    var inHorizontalScroll = e.target && e.target.closest && e.target.closest('.ledger-table-wrap');
+    touchIgnore = (tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(inHorizontalScroll));
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, {passive: true});
+
+  document.addEventListener('touchend', function(e) {
+    if (touchIgnore || !e.changedTouches || e.changedTouches.length !== 1) return;
+    if (!$('pinModal').hidden) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.75) return;
+
+    var curIdx = TAB_ORDER.indexOf(activeTab);
+    if (dx < 0 && curIdx < TAB_ORDER.length - 1) {
+      switchWorkspace(TAB_ORDER[curIdx + 1]);
+    } else if (dx > 0 && curIdx > 0) {
+      switchWorkspace(TAB_ORDER[curIdx - 1]);
+    }
+  }, {passive: true});
 
   /* ================= DEDICATED SUMMARY, SORTING, MONTH FILTER & READER ================= */
   var currentReadingMemoNo = '';
@@ -1685,7 +1982,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
           var r = Math.max(0, Number(it.rate) || 0);
           return '<tr>' +
             '<td>' + (idx + 1) + '</td>' +
-            '<td><strong>' + esc(it.description) + '</strong></td>' +
+            '<td style="word-break:break-word"><strong>' + esc(it.description) + '</strong></td>' +
             '<td style="text-align:center">' + q + '</td>' +
             '<td style="text-align:right">₹' + money(r) + '</td>' +
             '<td style="text-align:right"><strong>₹' + money(q * r) + '</strong></td>' +
@@ -1730,7 +2027,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   });
 
   function renderSummaryWorkspace() {
-    var q = ($('ledgerSearchInput').value || '').trim().toLowerCase();
+    var rawSearch = $('ledgerSearchInput').value || '';
+    var q = rawSearch.trim().toLowerCase();
+    if ($('clearLedgerSearchBtn')) $('clearLedgerSearchBtn').hidden = rawSearch.length === 0;
+
     var monthFilter = $('ledgerMonthFilter').value || 'all';
     var statusFilter = $('ledgerStatusFilter').value || 'all';
     var sortBy = $('ledgerSortSelect').value || 'date_desc';
@@ -1852,9 +2152,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 
         var st = m.paymentStatus || 'none';
         var stLabel = st === 'none' ? 'STANDARD' : st.toUpperCase();
+        var isCurrentlyEditing = activeSavedKey === m.memoNo;
 
-        return '<tr>' +
-          '<td><strong>' + esc(m.memoNo) + '</strong></td>' +
+        return '<tr class="' + (isCurrentlyEditing ? 'active-ledger-row' : '') + '">' +
+          '<td><strong>' + esc(m.memoNo) + '</strong>' + (isCurrentlyEditing ? ' <span class="badge-pill editing" style="font-size:9px;padding:1px 6px">OPEN</span>' : '') + '</td>' +
           '<td style="white-space:nowrap">' + esc(m.memoDate || '') + '</td>' +
           '<td>' +
             '<div style="font-weight:700;color:var(--navy)">' + esc((m.clientName || '').trim() || 'Walk-in Client') + '</div>' +
@@ -1867,6 +2168,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
             '<div class="tbl-btn-group" style="justify-content:flex-end">' +
               '<button type="button" class="tbl-btn read-row-btn" data-no="' + esc(m.memoNo) + '">👁️ Read</button>' +
               '<button type="button" class="tbl-btn edit edit-row-btn" data-no="' + esc(m.memoNo) + '">✏️ Edit</button>' +
+              '<button type="button" class="tbl-btn del del-row-btn" data-no="' + esc(m.memoNo) + '" title="Delete this memo">🗑️</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -1878,6 +2180,9 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       $('swLedgerTbody').querySelectorAll('.edit-row-btn').forEach(function(b) {
         b.addEventListener('click', function() { loadSavedMemo(b.dataset.no); });
       });
+      $('swLedgerTbody').querySelectorAll('.del-row-btn').forEach(function(b) {
+        b.addEventListener('click', function() { deleteSavedMemoByNo(b.dataset.no); });
+      });
     }
 
     var sortedItems = Object.values(itemStats).sort(function(a, b) {
@@ -1888,8 +2193,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     $('swTopItemsList').innerHTML = sortedItems.length
       ? sortedItems.slice(0, 12).map(function(it) {
           return '<div class="top-item-row" data-code="' + esc(it.code) + '" title="Click to filter memos with ' + esc(it.code) + '">' +
-            '<strong>' + esc(it.code) + '</strong>' +
-            '<span>' + it.qty + ' pcs • <strong>₹' + money(it.amount) + '</strong></span>' +
+            '<strong style="word-break:break-word;padding-right:8px">' + esc(it.code) + '</strong>' +
+            '<span style="white-space:nowrap">' + it.qty + ' pcs • <strong>₹' + money(it.amount) + '</strong></span>' +
           '</div>';
         }).join('')
       : '<div class="saved-empty">No items in this filter range.</div>';
@@ -1903,6 +2208,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   }
 
   $('ledgerSearchInput').addEventListener('input', renderSummaryWorkspace);
+  $('clearLedgerSearchBtn').addEventListener('click', function() {
+    $('ledgerSearchInput').value = '';
+    renderSummaryWorkspace();
+  });
   $('ledgerMonthFilter').addEventListener('change', renderSummaryWorkspace);
   $('ledgerStatusFilter').addEventListener('change', renderSummaryWorkspace);
   $('ledgerSortSelect').addEventListener('change', renderSummaryWorkspace);
@@ -1912,7 +2221,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     $('itemEditors').innerHTML = items.map(function(x, i) {
       var rateVal = (x.rate === '' || x.rate === null || x.rate === undefined) ? '' : esc(x.rate);
       return '<div class="item-editor" data-i="' + i + '">' +
-        '<input aria-label="Bearing number" data-f="description" placeholder="Bearing No" value="' + esc(x.description) + '">' +
+        '<input aria-label="Bearing or item description" data-f="description" placeholder="Bearing / Description" value="' + esc(x.description) + '">' +
         '<input aria-label="Quantity" data-f="qty" type="number" min="0" step="any" value="' + esc(x.qty) + '">' +
         '<input aria-label="Rate" data-f="rate" type="number" min="0" step="0.01" placeholder="Rate ₹" value="' + rateVal + '">' +
         '<button class="remove" type="button" aria-label="Remove item">×</button>' +
@@ -2016,7 +2325,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       : 'Download Cash Memo PNG (3× HD)';
 
     var pageSubtotals = pages.map(function(p) {
-      return p.items.reduce(function(sum, x) {
+      return p.items.reduce(function(sum, entry) {
+        var x = entry.raw;
         return sum + Math.max(0, Number(x.qty) || 0) * Math.max(0, Number(x.rate) || 0);
       }, 0);
     });
@@ -2050,21 +2360,28 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       runningPrevSubtotal += currentSubtotal;
 
       var rowsHtml = '';
-      for (var rIdx = 0; rIdx < rowSlots; rIdx++) {
-        var item = chunk[rIdx];
-        if (!item) {
-          rowsHtml += '<tr><td></td><td></td><td></td><td></td><td></td></tr>';
-        } else {
-          var q = Math.max(0, Number(item.qty) || 0);
-          var r = Math.max(0, Number(item.rate) || 0);
-          rowsHtml += '<tr>' +
-            '<td>' + (startIndex + rIdx + 1) + '</td>' +
-            '<td>' + esc(formatDesc(item.description)) + '</td>' +
-            '<td>' + q + '</td>' +
-            '<td>' + money(r) + '</td>' +
-            '<td>' + money(q * r) + '</td>' +
-          '</tr>';
-        }
+      var slotsUsed = 0;
+
+      for (var i = 0; i < chunk.length; i++) {
+        var entry = chunk[i];
+        var item = entry.raw;
+        var q = Math.max(0, Number(item.qty) || 0);
+        var r = Math.max(0, Number(item.rate) || 0);
+        var descClassAttr = entry.cls ? ' class="' + entry.cls + '"' : '';
+
+        rowsHtml += '<tr>' +
+          '<td>' + (startIndex + i + 1) + '</td>' +
+          '<td' + descClassAttr + '>' + esc(entry.formatted) + '</td>' +
+          '<td>' + q + '</td>' +
+          '<td>' + money(r) + '</td>' +
+          '<td>' + money(q * r) + '</td>' +
+        '</tr>';
+        slotsUsed += entry.slots;
+      }
+
+      var remainingBlankSlots = Math.max(0, rowSlots - slotsUsed);
+      for (var bIdx = 0; bIdx < remainingBlankSlots; bIdx++) {
+        rowsHtml += '<tr><td></td><td></td><td></td><td></td><td></td></tr>';
       }
 
       var tfootHtml = '';
@@ -2139,8 +2456,13 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       var useCompactFooter = isLastPage && footerRowCount >= 3;
       var rowClass = rowSlots === 12 ? 'rows-12' : (rowSlots === 11 ? 'rows-11' : '');
 
-      var paymentBlockHtml = isLastPage
-        ? '<div class="payment">' +
+      /* Hide QR completely when transaction is marked PAID */
+      var paymentBlockHtml = '';
+      if (isLastPage) {
+        if (calc.status === 'paid') {
+          paymentBlockHtml = '';
+        } else {
+          paymentBlockHtml = '<div class="payment">' +
             '<div class="qr-frame">' + (qrSrc ? '<img src="' + qrSrc + '" width="76" height="76" alt="UPI QR">' : '') + '</div>' +
             '<div class="payment-copy">' +
               '<div class="pay-title">' +
@@ -2154,14 +2476,17 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
               '<div class="upi-id">UPI ID: bastawala@kotakbank</div>' +
               '<div class="account-name">MOHAMMAD ZAID BASTAWALA</div>' +
             '</div>' +
-          '</div>'
-        : '<div class="payment cont-note-box">' +
-            '<div class="payment-copy">' +
-              '<div class="pay-title"><span>CONTINUED ON PAGE ' + (pageNum + 1) + ' OF ' + totalPages + '</span></div>' +
-              '<div class="pay-sub">Grand total &amp; UPI payment QR provided on final page</div>' +
-              '<div class="account-name" style="margin-top:4px">UPI ID: bastawala@kotakbank</div>' +
-            '</div>' +
           '</div>';
+        }
+      } else {
+        paymentBlockHtml = '<div class="payment cont-note-box">' +
+          '<div class="payment-copy">' +
+            '<div class="pay-title"><span>CONTINUED ON PAGE ' + (pageNum + 1) + ' OF ' + totalPages + '</span></div>' +
+            '<div class="pay-sub">Grand total' + (calc.status === 'paid' ? ' &amp; PAID seal' : ' &amp; UPI payment QR') + ' provided on final page</div>' +
+            (calc.status === 'paid' ? '' : '<div class="account-name" style="margin-top:4px">UPI ID: bastawala@kotakbank</div>') +
+          '</div>' +
+        '</div>';
+      }
 
       var sealHtml = '';
       if (isLastPage && calc.status === 'paid') {
@@ -2275,7 +2600,6 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
               .catch(function() {});
           }
           refreshSavedStatusBadge('idle');
-          renderSavedMemosList();
           if (!$('summaryWorkspace').hidden) {
             populateMonthFilterDropdown();
             renderSummaryWorkspace();
@@ -2321,34 +2645,9 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     qrOverrideEdited = $('qrAmountOverride').value.trim() !== '';
     renderAllPages(true);
   });
-  $('memoSearch').addEventListener('input', renderSavedMemosList);
-  $('clearSearchBtn').addEventListener('click', function() {
-    $('memoSearch').value = '';
-    renderSavedMemosList();
-  });
 
-  $('nextMemoBtn').addEventListener('click', function() {
-    clearTimeout(saveTimer);
-    captureCurrentMemoSnapshot(true);
-    activeSavedKey = '';
-    $('memoNo').value = getNextAvailableMemoNumber($('memoNo').value.trim());
-    $('memoDate').value = today();
-    $('clientName').value = '';
-    $('location').value = '';
-    $('clientMobile').value = '';
-    $('freightCharge').value = '';
-    $('discountAmount').value = '';
-    $('paymentStatus').value = 'none';
-    $('advanceAmount').value = '';
-    $('advanceWrap').hidden = true;
-    qrOverrideEdited = false;
-    $('qrAmountOverride').value = '';
-    items = [{description: '', qty: 1, rate: ''}];
-    renderEditors();
-    renderAllPages(false);
-    refreshSavedStatusBadge('idle');
-    renderSavedMemosList();
-  });
+  $('nextMemoBtn').addEventListener('click', startBrandNewKhata);
+  $('bannerNewKhataBtn').addEventListener('click', startBrandNewKhata);
 
   $('addItem').addEventListener('click', function() {
     items.push({description: '', qty: 1, rate: ''});
@@ -2429,7 +2728,6 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
           triggerBtn.textContent = oldText;
         }
         refreshSavedStatusBadge('idle');
-        renderSavedMemosList();
         if (!$('summaryWorkspace').hidden) {
           populateMonthFilterDropdown();
           renderSummaryWorkspace();
@@ -2488,7 +2786,6 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
           }
         });
         persistArchiveToLocal();
-        renderSavedMemosList();
         if (hasRemoteApi() && currentPin) {
           refreshSavedStatusBadge('syncing');
           callSheetApi({action: 'syncAll', memos: savedMemos})
@@ -2506,6 +2803,16 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     };
     reader.readAsText(f);
   });
+
+  function updateSettingsSigPreview() {
+    var box = $('settingsSigPreview');
+    if (!box) return;
+    if (savedSignatureData) {
+      box.innerHTML = '<img src="' + savedSignatureData + '" alt="Saved Signature">';
+    } else {
+      box.innerHTML = '<span class="file-note">No signature uploaded yet</span>';
+    }
+  }
 
   function compressImageDataUrl(dataUrl, maxW, maxH, removePaperBg) {
     return new Promise(function(resolve) {
@@ -2599,10 +2906,12 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     if (saved) {
       savedSignatureData = saved;
       $('clearSigBtn').hidden = false;
+      updateSettingsSigPreview();
       compressImageDataUrl(saved, 520, 210, true).then(function(cleaned) {
         if (cleaned && cleaned !== savedSignatureData) {
           savedSignatureData = cleaned;
           try { localStorage.setItem(SIG_STORAGE_KEY, cleaned); } catch (err) {}
+          updateSettingsSigPreview();
           renderAllPages(false);
         }
       });
@@ -2619,6 +2928,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         try { localStorage.setItem(SIG_STORAGE_KEY, optimized); }
         catch (err) { alert('Signature image is too large for browser storage.'); }
         $('clearSigBtn').hidden = false;
+        updateSettingsSigPreview();
         renderAllPages(false);
       });
     };
@@ -2630,6 +2940,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     savedSignatureData = '';
     $('signatureUpload').value = '';
     $('clearSigBtn').hidden = true;
+    updateSettingsSigPreview();
     renderAllPages(false);
   });
 
@@ -2760,7 +3071,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   loadArchiveFromLocal();
   var initialLatest = getLatestSavedMemoNumber();
   $('memoNo').value = initialLatest ? getNextAvailableMemoNumber(initialLatest) : defaultStartMemoNo();
-  renderSavedMemosList();
+  updateEditingModeUI();
   renderEditors();
   renderAllPages(false);
   updatePinStatusLabel();
