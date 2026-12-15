@@ -622,3 +622,55 @@ table.ledger-tbl tr:hover td { background: #f8fafc; }
   .sw-controls-grid, .three, .four { grid-template-columns: 1fr; }
   .kpi-strip { grid-template-columns: 1fr; }
 }
+
+/* ================= EASY DOCUMENT MODE PILLS (CASH MEMO / GST BILL / QUOTATION / CHALLAN) ================= */
+.doc-mode-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.doc-pill-btn {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 8px;
+  padding: 8px 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+.doc-pill-btn:hover {
+  border-color: var(--navy);
+  background: #eef3f9;
+}
+.doc-pill-btn.active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+  box-shadow: 0 3px 10px rgba(8, 27, 51, 0.18);
+  border-bottom: 3px solid var(--gold);
+}
+.mode-context-card {
+  background: #f8fafc;
+  border: 1px solid #d2dceb;
+  border-left: 3.5px solid var(--gold);
+  border-radius: 8px;
+  padding: 9px;
+  margin-bottom: 9px;
+}
+.mode-context-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: #9c7410;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
