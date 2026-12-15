@@ -1257,6 +1257,36 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   </div>
 </div>
 
+<!-- Change PIN Modal (Requires Current/Old PIN Verification) -->
+<div class="modal-overlay" id="changePinModal" hidden>
+  <div class="pin-card" style="max-width:390px;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">🔐 Change Secret PIN</h3>
+      <button type="button" class="modal-close" id="closeChangePinBtn" title="Close">×</button>
+    </div>
+    <p style="text-align:left;margin-bottom:12px">Pehle apna <strong>purana (current) PIN</strong> verify karein, phir naya PIN set karein. Ye seedha Google Sheet server par update hoga.</p>
+
+    <div class="field">
+      <label for="oldPinInput">Purana (Current) PIN</label>
+      <input id="oldPinInput" type="password" placeholder="Enter current PIN" autocomplete="current-password">
+    </div>
+    <div class="field">
+      <label for="newPinInput">Naya (New) PIN (Min 4 characters)</label>
+      <input id="newPinInput" type="password" placeholder="Enter new PIN" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label for="confirmNewPinInput">Confirm Naya PIN</label>
+      <input id="confirmNewPinInput" type="password" placeholder="Re-enter new PIN" autocomplete="new-password">
+    </div>
+
+    <div class="two" style="margin-top:12px">
+      <button class="btn btn-secondary" id="cancelChangePinBtn" type="button">Cancel</button>
+      <button class="btn btn-primary" id="saveNewPinBtn" type="button" style="margin-top:0">Update PIN</button>
+    </div>
+    <div class="pin-err" id="changePinMsg" style="text-align:center"></div>
+  </div>
+</div>
+
 <!-- ================= WORKSPACE 1: MEMO EDITOR & LIVE PREVIEW ================= -->
 <div class="app" id="editorWorkspace">
   <aside class="controls" id="editorControlsPanel">
@@ -1503,9 +1533,12 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       </div>
       <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
 
-      <div class="pin-bar">
+      <div class="pin-bar" style="flex-wrap:wrap;gap:8px">
         <span id="pinStatusLabel">PIN Lock: Checking…</span>
-        <button type="button" id="changePinBtn">Change / Lock PIN</button>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="changePinBtn" style="background:var(--navy);color:#fff;border-color:var(--navy)">🔐 Change PIN</button>
+          <button type="button" id="lockAppBtn">🔒 Lock</button>
+        </div>
       </div>
     </div>
 
@@ -1540,6 +1573,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   </div>
 </section>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.onQrLibReady && window.onQrLibReady()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 (function() {
   var APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxWQ6IusmmTe0bW8-YxPCvgXHXn_yQhFuuDwVcDZaVIgoyBqr0tc7QSDdYvMnC6B1CX/exec'.trim();
@@ -1597,6 +1632,9 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
       return res.json();
     }).then(function(data) {
       if (data && data.unauthorized) {
+        if (payload && payload.action === 'changePin') {
+          throw new Error(data.error || 'Purana PIN galat hai.');
+        }
         currentPin = '';
         try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
         sheetConnected = false;
@@ -1899,6 +1937,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 
   function refreshSavedStatusBadge(state) {
     var badge = $('savedStatusBadge');
+    var liveDot = document.querySelector('.ws-live-dot');
     if (!badge) return;
     var count = Object.keys(savedMemos).length;
     badge.classList.remove('saved', 'syncing', 'offline', 'locked');
@@ -1906,24 +1945,29 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     if (state === 'locked') {
       badge.classList.add('locked');
       badge.textContent = 'PIN Locked';
+      if (liveDot) liveDot.style.background = '#ef4444';
       return;
     }
     if (state === 'syncing') {
       badge.classList.add('syncing');
       badge.textContent = 'Syncing Sheet…';
+      if (liveDot) liveDot.style.background = '#f59e0b';
       return;
     }
     if (state === 'loading') {
       badge.classList.add('syncing');
       badge.textContent = 'Loading Sheet…';
+      if (liveDot) liveDot.style.background = '#f59e0b';
       return;
     }
     if (sheetConnected) {
       badge.classList.add('saved');
       badge.textContent = count > 0 ? 'Sheet Synced (' + count + ')' : 'Sheet Ready';
+      if (liveDot) liveDot.style.background = '#22c55e';
     } else {
       badge.classList.add('offline');
       badge.textContent = count > 0 ? 'Local Saved (' + count + ')' : 'Local Ready';
+      if (liveDot) liveDot.style.background = '#94a3b8';
     }
   }
 
@@ -2135,9 +2179,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     return lines.map(function(line) {
       var cleaned = line
         .replace(/[₹@]/g, ' ')
-        .replace(/\/-/g, ' ')
+        .replace(/\/-\/g, ' ')
+        .replace(/\s+[-–—]\s+/g, ' ')
         .replace(/\s+[xX*×]\s+/g, ' ');
-      var parts = cleaned.split(/[\t,|]+|\s+/).filter(Boolean);
+      var parts = cleaned.split(/[\t,|]+|\s+/).filter(function(t) { return t && t !== '-' && t !== '–'; });
       if (parts.length >= 3) {
         var rawRate = parseFloat(parts[parts.length - 1].replace(/,/g, ''));
         var rawQty = parseFloat(parts[parts.length - 2].replace(/,/g, ''));
@@ -2202,7 +2247,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 
   document.addEventListener('touchend', function(e) {
     if (touchIgnore || !e.changedTouches || e.changedTouches.length !== 1) return;
-    if (!$('pinModal').hidden) return;
+    if (!$('pinModal').hidden || !$('changePinModal').hidden) return;
     var dx = e.changedTouches[0].clientX - touchStartX;
     var dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.75) return;
@@ -2228,6 +2273,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         return new Date(Number(m[3]), monIdx, Number(m[1])).getTime();
       }
     }
+    var dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+      return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).getTime();
+    }
     var parsed = Date.parse(s);
     if (!isNaN(parsed)) return parsed;
     var fb = Date.parse(String(fallbackIso || ''));
@@ -2237,7 +2286,14 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   function extractMonthKey(dateStr) {
     var s = String(dateStr || '').trim();
     var m = s.match(/([A-Za-z]{3})\s+(\d{4})$/);
-    return m ? (m[1] + ' ' + m[2]) : '';
+    if (m) return m[1] + ' ' + m[2];
+    var dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+      var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var idx = Number(dmy[2]) - 1;
+      if (idx >= 0 && idx < 12) return monthNames[idx] + ' ' + dmy[3];
+    }
+    return '';
   }
 
   function extractTrailingNumber(memoNo) {
@@ -2560,9 +2616,19 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     });
   }
 
+  var qrRetryScheduled = false;
   function getQrPngUrl(payableTotal) {
     if (customQrData) return customQrData;
-    if (typeof window.qrcode !== 'function') return '';
+    if (typeof window.qrcode !== 'function') {
+      if (!qrRetryScheduled) {
+        qrRetryScheduled = true;
+        setTimeout(function() {
+          qrRetryScheduled = false;
+          if (typeof window.qrcode === 'function') renderAllPages(false);
+        }, 700);
+      }
+      return '';
+    }
 
     var cleanNo = ($('memoNo').value.trim() || 'MEMO').replace(/[^a-zA-Z0-9-]/g, '');
     var parts = [
@@ -2938,8 +3004,118 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     if (e.key === 'Enter') $('pinSubmitBtn').click();
   });
 
+  function openChangePinModal() {
+    $('oldPinInput').value = '';
+    $('newPinInput').value = '';
+    $('confirmNewPinInput').value = '';
+    $('changePinMsg').style.color = '#b91c1c';
+    $('changePinMsg').textContent = '';
+    $('changePinModal').hidden = false;
+    setTimeout(function() { $('oldPinInput').focus(); }, 60);
+  }
+
+  function closeChangePinModal() {
+    $('changePinModal').hidden = true;
+    $('changePinMsg').textContent = '';
+  }
+
   $('changePinBtn').addEventListener('click', function() {
-    showPinPrompt('');
+    if (!hasRemoteApi()) {
+      alert('Google Sheet API URL configured nahi hai.');
+      return;
+    }
+    openChangePinModal();
+  });
+
+  $('lockAppBtn').addEventListener('click', function() {
+    currentPin = '';
+    try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
+    sheetConnected = false;
+    refreshSavedStatusBadge('locked');
+    updatePinStatusLabel();
+    showPinPrompt('App locked. Enter PIN to unlock.');
+  });
+
+  $('closeChangePinBtn').addEventListener('click', closeChangePinModal);
+  $('cancelChangePinBtn').addEventListener('click', closeChangePinModal);
+
+  $('saveNewPinBtn').addEventListener('click', function() {
+    var oldPin = $('oldPinInput').value.trim();
+    var newPin = $('newPinInput').value.trim();
+    var confirmPin = $('confirmNewPinInput').value.trim();
+    var msgEl = $('changePinMsg');
+    msgEl.style.color = '#b91c1c';
+
+    if (!oldPin) {
+      msgEl.textContent = 'Pehle apna purana PIN daalein.';
+      $('oldPinInput').focus();
+      return;
+    }
+    if (!newPin || newPin.length < 4) {
+      msgEl.textContent = 'Naya PIN kam se kam 4 characters ka hona chahiye.';
+      $('newPinInput').focus();
+      return;
+    }
+    if (newPin !== confirmPin) {
+      msgEl.textContent = 'Naya PIN aur Confirm PIN match nahi kar rahe.';
+      $('confirmNewPinInput').focus();
+      return;
+    }
+    if (oldPin === newPin) {
+      msgEl.textContent = 'Naya PIN purane PIN se alag hona chahiye.';
+      $('newPinInput').focus();
+      return;
+    }
+
+    var btn = $('saveNewPinBtn');
+    btn.disabled = true;
+    btn.textContent = 'Updating…';
+    msgEl.style.color = '#b45309';
+    msgEl.textContent = 'Server par PIN verify aur update ho raha hai…';
+
+    fetch(APPS_SCRIPT_API_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({
+        action: 'changePin',
+        pin: oldPin,
+        oldPin: oldPin,
+        newPin: newPin
+      })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      btn.disabled = false;
+      btn.textContent = 'Update PIN';
+
+      if (data && data.ok) {
+        currentPin = newPin;
+        try { localStorage.setItem(PIN_STORAGE_KEY, currentPin); } catch (e) {}
+        sheetConnected = true;
+        refreshSavedStatusBadge('idle');
+        updatePinStatusLabel();
+        msgEl.style.color = '#15803d';
+        msgEl.textContent = '✅ PIN successfully update ho gaya!';
+        setTimeout(function() {
+          closeChangePinModal();
+        }, 900);
+      } else {
+        msgEl.style.color = '#b91c1c';
+        msgEl.textContent = (data && data.error) ? data.error : 'Purana PIN galat hai ya update fail hua.';
+      }
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.textContent = 'Update PIN';
+      msgEl.style.color = '#b91c1c';
+      msgEl.textContent = 'Network error: ' + (err && err.message ? err.message : 'Try again');
+    });
+  });
+
+  ['oldPinInput', 'newPinInput', 'confirmNewPinInput'].forEach(function(id) {
+    $(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') $('saveNewPinBtn').click();
+    });
   });
 
   ['memoNo','memoDate','clientName','location','clientMobile','freightCharge','discountAmount','advanceAmount'].forEach(function(id) {
@@ -3281,6 +3457,13 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
               scale: 3, backgroundColor: '#ffffff', useCORS: true, allowTaint: false, logging: false,
               width: 794, height: 1058, windowWidth: 794, windowHeight: 1058, scrollX: 0, scrollY: 0,
               onclone: function(clonedDoc) {
+                clonedDoc.querySelectorAll('.sheet-scaler').forEach(function(sc) {
+                  sc.style.width = '794px';
+                  sc.style.height = '1058px';
+                });
+                clonedDoc.querySelectorAll('.invoice-sheet').forEach(function(sh) {
+                  sh.style.transform = 'none';
+                });
                 var sigImg = clonedDoc.querySelector('.signature-image img');
                 if (sigImg && sigImg.naturalWidth && sigImg.naturalHeight) {
                   var r = Math.min(205 / sigImg.naturalWidth, 80 / sigImg.naturalHeight);
