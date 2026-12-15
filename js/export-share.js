@@ -6,15 +6,17 @@ window.ExportShareFeature = (function () {
   function getCustomQr() { return customQrData; }
   function getSignature() { return savedSignatureData; }
 
-  function buildUpiQrDataUrl(memoNo, lockAmount, overrideVal, payableTotal) {
+  function buildUpiQrDataUrl(memoNo, lockAmount, overrideVal, payableTotal, isGstMode) {
     if (customQrData) return customQrData;
     if (typeof window.qrcode !== "function") return "";
 
     var s = window.StudioState.data.settings || window.APP_CONFIG.DEFAULT_PROFILE;
+    var activeUpi = isGstMode ? (s.gstUpiId || s.upiId || "bastawala@kotakbank") : (s.upiId || "bastawala@kotakbank");
+    var activePayee = isGstMode ? (s.gstUpiPayee || s.upiPayee || "MOHAMMAD ZAID BASTAWALA") : (s.upiPayee || "MOHAMMAD ZAID BASTAWALA");
     var cleanNo = (String(memoNo || "MEMO").trim()).replace(/[^a-zA-Z0-9-]/g, "");
     var parts = [
-      "pa=" + (s.upiId || "bastawala@kotakbank"),
-      "pn=" + encodeURIComponent(s.upiPayee || "MOHAMMAD ZAID BASTAWALA"),
+      "pa=" + activeUpi,
+      "pn=" + encodeURIComponent(activePayee),
       "tn=" + encodeURIComponent(cleanNo),
       "cu=INR"
     ];

@@ -190,8 +190,11 @@ window.MemoFeature = (function () {
     var jamaCredit = isOverpaid ? (advanceVal - netTotal) : 0;
     var balanceDue = status === "paid" ? 0 : (isPartial ? Math.max(0, netTotal - advanceVal) : netTotal);
 
-    var extraFooterLines = (gstTotal > 0 ? (gstMode === "cgst_sgst" ? 2 : 1) : 0) + (freightVal > 0 ? 1 : 0) + (discountVal > 0 ? 1 : 0) + (isPartial ? 1 : 0);
-    var lastPageRowCapacity = extraFooterLines >= 3 ? 11 : (extraFooterLines > 0 ? 12 : FULL_PAGE_ROWS);
+    var hasRoundOff = Math.abs(roundOffDiff) >= 0.005;
+    var extraFooterLines = (gstTotal > 0 ? (gstMode === "cgst_sgst" ? 2 : 1) : 0) + (freightVal > 0 ? 1 : 0) + (discountVal > 0 ? 1 : 0) + (hasRoundOff ? 1 : 0) + (isPartial ? 1 : 0);
+    var hasLongDesc = activeItems.some(function (x) { return formatItemLine(x).length > (isGst ? 34 : 42); });
+    var baseCap = extraFooterLines >= 4 ? 10 : (extraFooterLines >= 2 ? 11 : (extraFooterLines === 1 ? 12 : FULL_PAGE_ROWS));
+    var lastPageRowCapacity = (hasLongDesc && baseCap > 10) ? (baseCap - 1) : baseCap;
 
     return {
       mode: mode,
@@ -686,16 +689,38 @@ window.MemoFeature = (function () {
     $("itemCountBadge").textContent = calc.activeItems.length + " Item" + (calc.activeItems.length === 1 ? "" : "s") + " • " + totalPages + " Page" + (totalPages === 1 ? "" : "s");
     $("downloadBtn").textContent = totalPages > 1 ? "Download All " + totalPages + " Pages (PNG)" : "Download " + docDisplayTitle + " PNG (3× HD)";
 
+    if ($("ltbAmount")) {
+      $("ltbModeLabel").textContent = docDisplayTitle + " TOTAL";
+      $("ltbAmount").textContent = "₹" + st.money(calc.netTotal);
+      var subParts = [calc.activeItems.length + " Item" + (calc.activeItems.length === 1 ? "" : "s")];
+      if (calc.gstTotal > 0) subParts.push("GST: ₹" + st.money(calc.gstTotal));
+      if (calc.isPartial && !calc.isOverpaid) subParts.push("Due: ₹" + st.money(calc.balanceDue));
+      $("ltbBreakdown").textContent = subParts.join(" • ");
+    }
+
     var pageSubtotals = pages.map(function (p) {
       return p.items.reduce(function (sum, x) { return sum + lineNetAmount(x); }, 0);
     });
 
     if (!qrOverrideEdited) $("qrAmountOverride").value = calc.balanceDue.toFixed(2);
 
-    var qrSrc = window.ExportShareFeature.buildUpiQrDataUrl(memoNo, $("lockQrAmount").checked, $("qrAmountOverride").value, calc.balanceDue);
+    var qrSrc = window.ExportShareFeature.buildUpiQrDataUrl(memoNo, $("lockQrAmount").checked, $("qrAmountOverride").value, calc.balanceDue, isGst);
     var savedSignatureData = window.ExportShareFeature.getSignature();
     var runningPrevSubtotal = 0;
     var runningItemIndex = 0;
+
+    // Separate Header Selection: GST Tax Invoice uses GST Header Profile; Cash Memo/Quote/Challan uses Standard Header Profile
+    var activeBrandName = isGst ? (prof.gstCompanyName || prof.companyName || "BASTAWALA BEARING STORES") : (prof.companyName || "BASTAWALA BEARING STORES");
+    var activeBrandSub = isGst ? (prof.gstCompanySub || prof.companySub || "") : (prof.companySub || "");
+    var activePhone = isGst ? (prof.gstCompanyPhone || prof.companyPhone || "") : (prof.companyPhone || "");
+    var activeAddress = isGst ? (prof.gstCompanyAddress || "") : "";
+    var activeGstin = (prof.gstCompanyGstin || prof.companyGstin || "").toUpperCase();
+    var activeState = prof.gstStateCode || "24-Gujarat";
+    var activeUpiId = isGst ? (prof.gstUpiId || prof.upiId || "bastawala@kotakbank") : (prof.upiId || "bastawala@kotakbank");
+    var activePayee = isGst ? (prof.gstUpiPayee || prof.upiPayee || "MOHAMMAD ZAID BASTAWALA") : (prof.upiPayee || "MOHAMMAD ZAID BASTAWALA");
+    var activeFooter = isGst ? (prof.gstFooterNote || prof.footerNote || "Thank you for your business!") : (prof.footerNote || "Thank you for your business!");
+
+    var brandSizeClass = activeBrandName.length > 26 ? " brand-compact" : "";
 
     var stampHtml = "";
     if (!isQuote && !isChallan) {
@@ -704,19 +729,20 @@ window.MemoFeature = (function () {
       else if (calc.status === "partial") stampHtml = '<div><span class="status-stamp ' + (calc.isOverpaid ? "paid" : "partial") + '">' + (calc.isOverpaid ? "JAMA / RECEIVED" : "PARTIAL RECEIVED") + '</span></div>';
     }
 
-    // Header GST / Contact Strip
     var brandMetaParts = [];
-    if (prof.companyPhone) brandMetaParts.push("Ph: " + prof.companyPhone);
-    if (prof.companyGstin) brandMetaParts.push("GSTIN: " + prof.companyGstin.toUpperCase());
+    if (activeAddress) brandMetaParts.push(activeAddress);
+    if (activePhone) brandMetaParts.push("Ph: " + activePhone);
+    if (!isGst && activeGstin) brandMetaParts.push("GSTIN: " + activeGstin);
     var brandContactHtml = brandMetaParts.length ? '<div class="brand-contact">' + st.esc(brandMetaParts.join("  •  ")) + '</div>' : "";
 
     var gstTopBannerHtml = "";
     if (isGst) {
       gstTopBannerHtml = '<div class="gst-header-strip">' +
-        '<span>OUR GSTIN: <strong>' + st.esc((prof.companyGstin || "24XXXXXXXXXX1Z5").toUpperCase()) + '</strong></span>' +
-        '<span>STATE: <strong>24-GUJARAT</strong></span>' +
-        '<span>TAX INVOICE (ORIGINAL FOR RECIPIENT)</span>' +
-      '</div>';
+        '<span>OUR GSTIN: <strong>' + st.esc(activeGstin || "24XXXXXXXXXX1Z5") + '</strong></span>' +
+        '<span>STATE: <strong>' + st.esc(activeState.toUpperCase()) + '</strong></span>' +
+        '<span>ORIGINAL FOR RECIPIENT</span>' +
+      '</div>' +
+      (prof.gstBankDetails ? '<div class="gst-bank-strip">Bank: ' + st.esc(prof.gstBankDetails) + '</div>' : '');
     }
 
     // Customer Card Body tailored to Document Mode
@@ -794,10 +820,12 @@ window.MemoFeature = (function () {
           var netLine = lineNetAmount(item);
           var qtyDisplay = q + (item.unit && item.unit !== "PCS" ? " " + item.unit : "");
           var descDisplay = formatItemLine(item) + (Number(item.itemDisc) > 0 ? " [-" + item.itemDisc + "%]" : "");
+          var dLen = descDisplay.length;
+          var descClass = "desc-cell" + (dLen > 75 ? " desc-xlong" : (dLen > 48 ? " desc-long" : (dLen > 30 ? " desc-med" : "")));
           if (isGst) {
-            rowsHtml += "<tr><td>" + (startIndex + rIdx + 1) + "</td><td>" + st.esc(descDisplay) + "</td><td>8482</td><td>" + st.esc(qtyDisplay) + "</td><td>" + st.money(r) + "</td><td>" + st.money(netLine) + "</td></tr>";
+            rowsHtml += '<tr><td>' + (startIndex + rIdx + 1) + '</td><td class="' + descClass + '">' + st.esc(descDisplay) + '</td><td>8482</td><td>' + st.esc(qtyDisplay) + '</td><td>' + st.money(r) + '</td><td>' + st.money(netLine) + '</td></tr>';
           } else {
-            rowsHtml += "<tr><td>" + (startIndex + rIdx + 1) + "</td><td>" + st.esc(descDisplay) + "</td><td>" + st.esc(qtyDisplay) + "</td><td>" + st.money(r) + "</td><td>" + st.money(netLine) + "</td></tr>";
+            rowsHtml += '<tr><td>' + (startIndex + rIdx + 1) + '</td><td class="' + descClass + '">' + st.esc(descDisplay) + '</td><td>' + st.esc(qtyDisplay) + '</td><td>' + st.money(r) + '</td><td>' + st.money(netLine) + '</td></tr>';
           }
         }
       }
@@ -831,6 +859,10 @@ window.MemoFeature = (function () {
         }
         if (calc.freightVal > 0) summaryRows.push({ cls: "sum-freight", label: "FREIGHT & PACKING (+):", val: "+ ₹" + st.money(calc.freightVal) });
         if (calc.discountVal > 0) summaryRows.push({ cls: "sum-disc", label: "DISCOUNT (-):", val: "- ₹" + st.money(calc.appliedDiscount) });
+        if (Math.abs(calc.roundOffDiff) >= 0.005) {
+          var rSign = calc.roundOffDiff > 0 ? "+ " : "- ";
+          summaryRows.push({ cls: "sum-round", label: "ROUND OFF:", val: rSign + "₹" + st.money(Math.abs(calc.roundOffDiff)) });
+        }
 
         var wordsTitle = isQuote ? "Estimated Total (In Words)" : "Amount in Words";
         var wordsText = amountWords(calc.netTotal);
@@ -861,9 +893,9 @@ window.MemoFeature = (function () {
       }
 
       var useCompactFooter = isLastPage && footerRowCount >= 3;
-      var rowClass = rowSlots === 12 ? "rows-12" : (rowSlots === 11 ? "rows-11" : "");
-      var upiId = prof.upiId || "bastawala@kotakbank";
-      var payee = prof.upiPayee || "MOHAMMAD ZAID BASTAWALA";
+      var rowClass = rowSlots === 12 ? "rows-12" : (rowSlots === 11 ? "rows-11" : (rowSlots <= 10 ? "rows-10" : ""));
+      var upiId = activeUpiId;
+      var payee = activePayee;
 
       // Bottom Left Block adapts to Document Mode!
       var bottomLeftHtml = "";
@@ -873,14 +905,14 @@ window.MemoFeature = (function () {
           '<div class="account-name" style="margin-top:4px">UPI ID: ' + st.esc(upiId) + '</div></div></div>';
       } else if (isQuote) {
         bottomLeftHtml = '<div class="payment quote-terms-box"><div>' +
-          '<strong>QUOTATION TERMS &amp; CONDITIONS</strong>' +
+          '<strong class="q-title">QUOTATION TERMS &amp; CONDITIONS</strong>' +
           '<div>• Validity: <b>' + st.esc(quoteValidity || "7 Days") + '</b> &nbsp;|&nbsp; Delivery: <b>' + st.esc(quoteDelivery || "Ex-Stock") + '</b></div>' +
           '<div>• ' + st.esc(quoteTerms || "GST 18% Extra as applicable. Freight Extra.") + '</div>' +
-          '<div style="margin-top:3px;color:#475569">Subject to Bhavnagar Jurisdiction • E. &amp; O.E.</div>' +
+          '<div style="margin-top:3px;color:#475569">Prices subject to prior sale • E. &amp; O.E.</div>' +
         '</div></div>';
       } else if (isChallan) {
         bottomLeftHtml = '<div class="payment quote-terms-box"><div>' +
-          '<strong>RECEIVER ACKNOWLEDGEMENT / GATE PASS</strong>' +
+          '<strong class="q-title">RECEIVER ACKNOWLEDGEMENT / GATE PASS</strong>' +
           '<div>Received the above industrial bearings/goods in good condition.</div>' +
           '<div style="margin-top:16px;font-weight:700;color:#081b33">Receiver Stamp &amp; Signature: ______________________</div>' +
         '</div></div>';
@@ -901,8 +933,8 @@ window.MemoFeature = (function () {
       return '<div class="sheet-scaler"><section class="invoice-sheet" data-page="' + pageNum + '">' +
         '<div class="top-accent"><svg viewBox="0 0 794 30" preserveAspectRatio="none"><rect width="794" height="30" fill="#e2e9f2"/><polygon points="0,0 474,0 446,30 0,30" fill="#c59b27"/><polygon points="0,0 462,0 434,30 0,30" fill="#081b33"/></svg></div>' +
         '<div class="invoice-content">' +
-          '<div class="header-block"><h1 class="brand">' + st.esc(prof.companyName || "BASTAWALA BEARING STORES") + '</h1>' +
-            '<div class="brand-sub">' + st.esc(prof.companySub || "") + '</div>' + brandContactHtml + gstTopBannerHtml +
+          '<div class="header-block"><h1 class="brand' + brandSizeClass + '">' + st.esc(activeBrandName) + '</h1>' +
+            '<div class="brand-sub">' + st.esc(activeBrandSub) + '</div>' + brandContactHtml + gstTopBannerHtml +
             '<div class="subtitle-wrap"><span class="subtitle-line"></span><div class="subtitle">' + st.esc(docDisplayTitle) + '</div><span class="subtitle-line right"></span></div></div>' +
           '<div class="info-card"><div class="customer">' + customerCardBody + '</div>' +
             '<div class="meta-box">' + (totalPages > 1 ? '<div><span class="page-pill">PAGE ' + pageNum + ' OF ' + totalPages + '</span></div>' : '') +
@@ -913,8 +945,8 @@ window.MemoFeature = (function () {
             '<tbody>' + rowsHtml + '</tbody><tfoot>' + tfootHtml + '</tfoot></table></div>' +
           bottomLeftHtml + sealHtml +
           '<div class="signature"><div class="signature-image">' + (savedSignatureData ? '<img src="' + savedSignatureData + '" alt="Sign">' : '') + '</div>' +
-            '<div class="signature-line"></div><div class="sign-label">AUTHORIZED SIGNATORY</div><div class="sign-sub">For, ' + st.esc(prof.companyName || "Bastawala Bearing Stores") + '</div></div>' +
-          '<div class="footer">' + st.esc(prof.footerNote || "Thank you for your business!") + '</div></div><div class="bottom-accent"></div></section></div>';
+            '<div class="signature-line"></div><div class="sign-label">AUTHORIZED SIGNATORY</div><div class="sign-sub">For, ' + st.esc(activeBrandName) + '</div></div>' +
+          '<div class="footer">' + st.esc(activeFooter) + '</div></div><div class="bottom-accent"></div></section></div>';
     }).join("");
 
     fitPreviewSheets(true);
@@ -984,6 +1016,45 @@ window.MemoFeature = (function () {
     $("nextMemoBtn").addEventListener("click", function () {
       startNewMemoForClient("", "", "", "");
     });
+
+    if ($("convertQuoteToBillBtn")) {
+      $("convertQuoteToBillBtn").addEventListener("click", function () {
+        var targetMode = ($("clientGstin") && $("clientGstin").value.trim()) ? "TAX INVOICE" : "CASH MEMO";
+        st.data.activeSavedKey = "";
+        applyDocumentModeUI(targetMode, true);
+        $("memoDate").value = st.today();
+        renderAllPages(true);
+      });
+    }
+
+    if ($("qaNewDocBtn")) {
+      $("qaNewDocBtn").addEventListener("click", function () {
+        startNewMemoForClient("", "", "", "");
+      });
+    }
+    if ($("qaDuplicateBtn")) {
+      $("qaDuplicateBtn").addEventListener("click", function () {
+        captureCurrentMemoSnapshot(false);
+        st.data.activeSavedKey = "";
+        var mode = $("docTypeSelect").value || "CASH MEMO";
+        $("memoNo").value = getNextAvailableMemoNumber("", mode);
+        $("memoDate").value = st.today();
+        $("paymentStatus").value = "none";
+        $("advanceAmount").value = "";
+        $("advanceWrap").hidden = true;
+        renderAllPages(true);
+      });
+    }
+    if ($("qaEditHeaderBtn")) {
+      $("qaEditHeaderBtn").addEventListener("click", function () {
+        if (window.AppMain) window.AppMain.switchWorkspace("tools");
+      });
+    }
+    if ($("ltbEditHeaderBtn")) {
+      $("ltbEditHeaderBtn").addEventListener("click", function () {
+        if (window.AppMain) window.AppMain.switchWorkspace("tools");
+      });
+    }
 
     $("addItem").addEventListener("click", function () {
       items.push({ description: "", qty: 1, rate: "", brand: "", unit: "PCS", itemDisc: 0 });

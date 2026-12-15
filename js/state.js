@@ -30,8 +30,15 @@ window.StudioState = (function () {
       if (rawExp) state.expenses = JSON.parse(rawExp) || [];
       var rawLogs = localStorage.getItem(keys.LOGS);
       if (rawLogs) state.logs = JSON.parse(rawLogs) || [];
-      var rawSet = localStorage.getItem(keys.SETTINGS);
-      if (rawSet) state.settings = Object.assign({}, window.APP_CONFIG.DEFAULT_PROFILE, JSON.parse(rawSet));
+
+      var rawSet = localStorage.getItem(keys.SETTINGS) || localStorage.getItem("bastawalaStudioSettings_v3");
+      if (rawSet) {
+        var parsedSet = JSON.parse(rawSet);
+        state.settings = Object.assign({}, window.APP_CONFIG.DEFAULT_PROFILE, parsedSet);
+        if (parsedSet.companyGstin && !parsedSet.gstCompanyGstin) {
+          state.settings.gstCompanyGstin = parsedSet.companyGstin;
+        }
+      }
     } catch (e) {}
   }
 
