@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#081b33">
-<title>Bastawala Bearing Stores — Enterprise ERP Studio v3</title>
+<title>Bastawala Bearing Stores — Enterprise ERP Studio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +17,13 @@
 <datalist id="clientDatalist"></datalist>
 <datalist id="bearingDatalist"></datalist>
 
-<!-- Top Clean Workspace Navigation Bar -->
+<!-- Top Workspace Navigation Bar -->
 <header class="workspace-nav">
   <div class="workspace-nav-inner">
     <div class="ws-brand">
       <div>
         <div class="ws-brand-title">BASTAWALA BEARING STORES</div>
-        <div class="ws-brand-sub">Enterprise ERP Studio v3 • Bhavnagar</div>
+        <div class="ws-brand-sub">Enterprise ERP Studio • Bhavnagar</div>
       </div>
     </div>
     <div class="ws-tabs">
@@ -60,7 +60,7 @@
       <button type="button" class="modal-close" id="closeShortcutsBtn">×</button>
     </div>
     <div style="font-size:13px;line-height:2">
-      <div><span class="kbd">Alt + N</span> — Save &amp; Start Next Memo (+1)</div>
+      <div><span class="kbd">Alt + N</span> — Save &amp; Start Next Document (+1)</div>
       <div><span class="kbd">Alt + I</span> — Add New Bearing Row</div>
       <div><span class="kbd">Alt + P</span> — Print / Save PDF</div>
       <div><span class="kbd">Alt + S</span> — Force Sync with Google Sheet</div>
@@ -69,49 +69,117 @@
   </div>
 </div>
 
-<!-- ================= WORKSPACE 1: MEMO EDITOR & LIVE PREVIEW ================= -->
+<!-- ================= WORKSPACE 1: SMART DOCUMENT STUDIO ================= -->
 <div class="app" id="ws-editor">
   <aside class="controls">
     <h2>Document Studio</h2>
-    <p class="hint">Cash Memos, Tax Invoices, Estimates &amp; Challans with auto rate recall &amp; GST.</p>
+    <p class="hint">Tap a document type below — fields &amp; sheet layout adapt automatically.</p>
 
-    <div class="three">
+    <!-- 1-Click Visual Mode Selector -->
+    <div class="doc-mode-pills" id="docModePills">
+      <button type="button" class="doc-pill-btn active" data-mode="CASH MEMO">🧾 Cash Memo</button>
+      <button type="button" class="doc-pill-btn" data-mode="TAX INVOICE">🏛️ GST Tax Invoice</button>
+      <button type="button" class="doc-pill-btn" data-mode="ESTIMATE">📋 Quotation / Est.</button>
+      <button type="button" class="doc-pill-btn" data-mode="DELIVERY CHALLAN">🚚 Delivery Challan</button>
+    </div>
+    <input type="hidden" id="docTypeSelect" value="CASH MEMO">
+
+    <div class="two">
       <div class="field">
-        <label for="docTypeSelect">Document Type</label>
-        <select id="docTypeSelect">
-          <option value="CASH MEMO" selected>CASH MEMO</option>
-          <option value="TAX INVOICE">TAX INVOICE</option>
-          <option value="ESTIMATE">ESTIMATE</option>
-          <option value="DELIVERY CHALLAN">CHALLAN</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="paperFormatSelect">Layout Size</label>
-        <select id="paperFormatSelect">
-          <option value="a4" selected>A4 Standard</option>
-          <option value="thermal">80mm Thermal</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="memoNo">Doc No</label>
+        <label for="memoNo" id="docNoInputLabel">Memo Number</label>
         <div class="inv-row">
           <input id="memoNo" type="text" value="MEMO-2026-01">
           <button class="mini-btn" id="nextMemoBtn" type="button" title="Save & Next (Alt+N)">+1</button>
         </div>
       </div>
+      <div class="field"><label for="memoDate">Date</label><input id="memoDate" type="text"></div>
     </div>
 
+    <!-- Party / Customer Details -->
     <div class="two">
-      <div class="field"><label for="memoDate">Date</label><input id="memoDate" type="text"></div>
-      <div class="field"><label for="clientName">Client / Party Name</label><input id="clientName" list="clientDatalist" type="text" placeholder="Type or select party"></div>
+      <div class="field"><label for="clientName">Party / Client Name</label><input id="clientName" list="clientDatalist" type="text" placeholder="Type or select party"></div>
+      <div class="field"><label for="clientMobile">Phone / Mobile</label><input id="clientMobile" type="tel" placeholder="10-digit mobile"></div>
     </div>
-    <div class="two">
-      <div class="field"><label for="location">Location</label><input id="location" type="text" placeholder="City / Area"></div>
-      <div class="field"><label for="clientMobile">Mobile Number</label><input id="clientMobile" type="tel" placeholder="10-digit mobile"></div>
+    <div class="field">
+      <label for="location" id="locationInputLabel">City / Location</label>
+      <input id="location" type="text" placeholder="City / Full Billing Address">
     </div>
-    <div class="two">
-      <div class="field"><label for="clientGstin">Party GSTIN (Optional)</label><input id="clientGstin" type="text" placeholder="e.g. 24AAFCB..."></div>
-      <div class="field"><label for="transportInfo">Transport / LR No</label><input id="transportInfo" type="text" placeholder="e.g. VRL / Courier / Hand"></div>
+
+    <!-- Context Panel A: GST Bill Extra Fields (Auto-shown only in GST Tax Invoice mode) -->
+    <div class="mode-context-card" id="gstContextBox" hidden>
+      <div class="mode-context-title">🏛️ GST Invoice &amp; Dispatch Details</div>
+      <div class="two">
+        <div class="field" style="margin-bottom:6px">
+          <label for="clientGstin">Party GSTIN *</label>
+          <input id="clientGstin" type="text" placeholder="e.g. 24AAFCB1234A1Z5">
+        </div>
+        <div class="field" style="margin-bottom:6px">
+          <label for="placeOfSupply">Place of Supply (State)</label>
+          <input id="placeOfSupply" type="text" value="24-Gujarat" placeholder="e.g. 24-Gujarat">
+        </div>
+      </div>
+      <div class="two">
+        <div class="field" style="margin-bottom:0">
+          <label for="gstModeSelect">GST Type</label>
+          <select id="gstModeSelect">
+            <option value="cgst_sgst" selected>CGST + SGST (Within Gujarat)</option>
+            <option value="igst">IGST (Outside Gujarat)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="gstRateSelect">GST Rate (%)</label>
+          <select id="gstRateSelect">
+            <option value="18" selected>18% (HSN 8482 Bearings)</option>
+            <option value="12">12%</option>
+            <option value="28">28%</option>
+            <option value="5">5%</option>
+          </select>
+        </div>
+      </div>
+      <div class="two" style="margin-top:6px">
+        <div class="field" style="margin-bottom:0">
+          <label for="poNumber">Buyer PO / Ref No</label>
+          <input id="poNumber" type="text" placeholder="Optional">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="transportInfo">Transport / LR / Vehicle</label>
+          <input id="transportInfo" type="text" placeholder="e.g. VRL / LR-892">
+        </div>
+      </div>
+    </div>
+
+    <!-- Context Panel B: Quotation Extra Fields (Auto-shown only in Quotation mode) -->
+    <div class="mode-context-card" id="quoteContextBox" hidden>
+      <div class="mode-context-title">📋 Quotation Validity &amp; Terms</div>
+      <div class="two">
+        <div class="field" style="margin-bottom:6px">
+          <label for="quoteValidity">Quotation Valid For</label>
+          <input id="quoteValidity" type="text" value="7 Days" placeholder="e.g. 7 Days / 15 Days">
+        </div>
+        <div class="field" style="margin-bottom:6px">
+          <label for="quoteDelivery">Delivery Time</label>
+          <input id="quoteDelivery" type="text" value="Ex-Stock / Immediate" placeholder="e.g. Ex-Stock">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="quoteTerms">Terms &amp; GST Note</label>
+        <input id="quoteTerms" type="text" value="GST 18% Extra as applicable. Freight Extra." placeholder="Terms & conditions">
+      </div>
+    </div>
+
+    <!-- Context Panel C: Delivery Challan Extra Fields (Auto-shown only in Challan mode) -->
+    <div class="mode-context-card" id="challanContextBox" hidden>
+      <div class="mode-context-title">🚚 Dispatch &amp; Gate Pass Details</div>
+      <div class="two">
+        <div class="field" style="margin-bottom:0">
+          <label for="challanVehicle">Vehicle / Courier Name</label>
+          <input id="challanVehicle" type="text" placeholder="e.g. GJ-04-XX-1234 / Maruti">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="challanPackages">No. of Boxes / Crates</label>
+          <input id="challanPackages" type="text" placeholder="e.g. 2 Wooden Boxes">
+        </div>
+      </div>
     </div>
 
     <div class="section-title">
@@ -134,28 +202,8 @@
       </div>
     </div>
 
-    <div class="section-title">Taxes, Freight, Discount &amp; Status</div>
+    <div class="section-title">Charges, Discount &amp; Payment Status</div>
     <div class="status-box">
-      <div class="two">
-        <div class="field" style="margin-bottom:8px">
-          <label for="gstModeSelect">GST Tax Mode</label>
-          <select id="gstModeSelect">
-            <option value="none" selected>No GST (Standard Memo)</option>
-            <option value="cgst_sgst">CGST + SGST (Gujarat)</option>
-            <option value="igst">IGST (Inter-State)</option>
-          </select>
-        </div>
-        <div class="field" style="margin-bottom:8px">
-          <label for="gstRateSelect">GST Rate (%)</label>
-          <select id="gstRateSelect">
-            <option value="18" selected>18% (Bearings HSN 8482)</option>
-            <option value="12">12%</option>
-            <option value="28">28%</option>
-            <option value="5">5%</option>
-          </select>
-        </div>
-      </div>
-
       <div class="two">
         <div class="field" style="margin-bottom:8px">
           <label for="freightCharge">Freight &amp; Packing (+₹)</label>
@@ -169,7 +217,7 @@
 
       <label class="check-row"><input id="autoRoundOff" type="checkbox">Auto Round-Off Net Total to Nearest ₹1</label>
 
-      <div class="field" style="margin-bottom:6px">
+      <div class="field" id="paymentStatusWrap" style="margin-bottom:6px">
         <label for="paymentStatus">Payment Status</label>
         <select id="paymentStatus">
           <option value="none" selected>None (Standard — No Stamp)</option>
@@ -191,7 +239,7 @@
     <div class="status-box">
       <div class="field" style="margin-bottom:4px">
         <div class="search-wrap">
-          <input id="memoSearch" type="text" placeholder="Search Memo No, Client, Mobile, or Bearing…">
+          <input id="memoSearch" type="text" placeholder="Search No, Client, Mobile, or Bearing…">
           <button type="button" class="search-clear" id="clearSearchBtn" hidden>×</button>
         </div>
       </div>
@@ -241,7 +289,7 @@
     <div class="sw-top-bar">
       <div>
         <h2>📊 Summary, Sales Chart, Ledger &amp; Item Analytics</h2>
-        <div class="hint" style="margin:2px 0 0">Monthly revenue visualization, duplicate memos in 1 click, or export CSV for CA/accounting.</div>
+        <div class="hint" style="margin:2px 0 0">Monthly revenue visualization, duplicate documents in 1 click, or export CSV for accounting.</div>
       </div>
       <div class="sw-top-actions">
         <button type="button" class="btn btn-gold" id="exportCsvBtn" style="width:auto;margin:0;padding:9px 14px">📥 Export CSV / Excel</button>
@@ -507,7 +555,7 @@
       </div>
       <div class="two">
         <div class="field"><label for="setCompanyPhone">Shop Phone / WhatsApp</label><input id="setCompanyPhone" type="text" placeholder="e.g. +91 98250..."></div>
-        <div class="field"><label for="setCompanyGstin">Your Firm GSTIN</label><input id="setCompanyGstin" type="text" placeholder="Optional"></div>
+        <div class="field"><label for="setCompanyGstin">Your Firm GSTIN</label><input id="setCompanyGstin" type="text" placeholder="e.g. 24AAFCB..."></div>
       </div>
       <div class="two">
         <div class="field"><label for="setUpiId">UPI ID</label><input id="setUpiId" type="text"></div>
@@ -726,7 +774,7 @@ window.AppMain = (function () {
     $("exportBackupBtn").addEventListener("click", function () {
       window.MemoFeature.flushPendingSaveSync();
       var payload = {
-        app: "Bastawala Enterprise ERP Studio", version: 3, exportedAt: new Date().toISOString(),
+        app: "Bastawala Enterprise ERP Studio", version: 3.2, exportedAt: new Date().toISOString(),
         memos: st.data.memos, catalog: st.data.catalog, expenses: st.data.expenses, settings: st.data.settings
       };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
