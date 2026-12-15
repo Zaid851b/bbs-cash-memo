@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081b33">
+<title>Bastawala Bearing Stores — Enterprise ERP Studio v3</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/print-sheet.css">
+</head>
+<body>
+
+<datalist id="clientDatalist"></datalist>
+<datalist id="bearingDatalist"></datalist>
+
+<!-- Top Clean Workspace Navigation Bar -->
+<header class="workspace-nav">
+  <div class="workspace-nav-inner">
+    <div class="ws-brand">
+      <div>
+        <div class="ws-brand-title">BASTAWALA BEARING STORES</div>
+        <div class="ws-brand-sub">Enterprise ERP Studio v3 • Bhavnagar</div>
+      </div>
+    </div>
+    <div class="ws-tabs">
+      <button type="button" class="ws-tab-btn active" data-ws="editor">📝 Memo Studio</button>
+      <button type="button" class="ws-tab-btn" data-ws="summary">📊 Summary &amp; Ledger</button>
+      <button type="button" class="ws-tab-btn" data-ws="crm">👥 Party Khata</button>
+      <button type="button" class="ws-tab-btn" data-ws="catalog">⚙️ Bearing Catalog &amp; Stock</button>
+      <button type="button" class="ws-tab-btn" data-ws="expenses">💸 Expenses</button>
+      <button type="button" class="ws-tab-btn" data-ws="tools">🛠️ Tools &amp; Settings</button>
+    </div>
+    <div class="ws-right-actions">
+      <button type="button" class="nav-icon-btn" id="shortcutsHelpBtn" title="Keyboard Shortcuts">⌨️ Keys</button>
+      <button type="button" class="nav-icon-btn" id="darkModeBtn" title="Toggle Dark/Light Theme">🌓 Theme</button>
+    </div>
+  </div>
+</header>
+
+<!-- Secret PIN Unlock Modal -->
+<div class="modal-overlay" id="pinModal" hidden>
+  <div class="pin-card">
+    <h3>Unlock Cash Memo Studio</h3>
+    <p>Enter your Secret PIN to connect and sync records with your Google Sheet.</p>
+    <input id="pinInput" type="password" placeholder="Enter Secret PIN" autocomplete="current-password">
+    <button class="btn btn-primary" id="pinSubmitBtn" type="button" style="margin-top:10px">Unlock &amp; Connect</button>
+    <div class="pin-err" id="pinErrorMsg"></div>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div class="modal-overlay" id="shortcutsModal" hidden>
+  <div class="pin-card" style="text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">⌨️ Keyboard Shortcuts</h3>
+      <button type="button" class="modal-close" id="closeShortcutsBtn">×</button>
+    </div>
+    <div style="font-size:13px;line-height:2">
+      <div><span class="kbd">Alt + N</span> — Save &amp; Start Next Memo (+1)</div>
+      <div><span class="kbd">Alt + I</span> — Add New Bearing Row</div>
+      <div><span class="kbd">Alt + P</span> — Print / Save PDF</div>
+      <div><span class="kbd">Alt + S</span> — Force Sync with Google Sheet</div>
+      <div><span class="kbd">Alt + 1..5</span> — Switch Workspace Tabs</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= WORKSPACE 1: MEMO EDITOR & LIVE PREVIEW ================= -->
+<div class="app" id="ws-editor">
+  <aside class="controls">
+    <h2>Document Studio</h2>
+    <p class="hint">Cash Memos, Tax Invoices, Estimates &amp; Challans with auto rate recall &amp; GST.</p>
+
+    <div class="three">
+      <div class="field">
+        <label for="docTypeSelect">Document Type</label>
+        <select id="docTypeSelect">
+          <option value="CASH MEMO" selected>CASH MEMO</option>
+          <option value="TAX INVOICE">TAX INVOICE</option>
+          <option value="ESTIMATE">ESTIMATE</option>
+          <option value="DELIVERY CHALLAN">CHALLAN</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="paperFormatSelect">Layout Size</label>
+        <select id="paperFormatSelect">
+          <option value="a4" selected>A4 Standard</option>
+          <option value="thermal">80mm Thermal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="memoNo">Doc No</label>
+        <div class="inv-row">
+          <input id="memoNo" type="text" value="MEMO-2026-01">
+          <button class="mini-btn" id="nextMemoBtn" type="button" title="Save & Next (Alt+N)">+1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="field"><label for="memoDate">Date</label><input id="memoDate" type="text"></div>
+      <div class="field"><label for="clientName">Client / Party Name</label><input id="clientName" list="clientDatalist" type="text" placeholder="Type or select party"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="location">Location</label><input id="location" type="text" placeholder="City / Area"></div>
+      <div class="field"><label for="clientMobile">Mobile Number</label><input id="clientMobile" type="tel" placeholder="10-digit mobile"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="clientGstin">Party GSTIN (Optional)</label><input id="clientGstin" type="text" placeholder="e.g. 24AAFCB..."></div>
+      <div class="field"><label for="transportInfo">Transport / LR No</label><input id="transportInfo" type="text" placeholder="e.g. VRL / Courier / Hand"></div>
+    </div>
+
+    <div class="section-title">
+      <span>Items / Bearings</span>
+      <span class="badge-pill" id="itemCountBadge">0 Items • 1 Page</span>
+    </div>
+    <div id="rateSuggestionBanner" class="rate-hint-pill" hidden></div>
+    <div id="itemEditors"></div>
+    <div class="two">
+      <button class="btn btn-secondary" id="addItem" type="button">+ Add Item (Alt+I)</button>
+      <button class="btn btn-secondary" id="clearItems" type="button">Clear All</button>
+    </div>
+
+    <div class="bulk-box">
+      <label for="bulkPaste" style="font-size:11px">Quick Bulk Paste (Bearing Qty Rate per line)</label>
+      <textarea id="bulkPaste" placeholder="32324 1 5500&#10;32218 2 1700"></textarea>
+      <div class="two">
+        <button class="btn btn-bulk-add" id="appendBulkBtn" type="button">+ Add to List</button>
+        <button class="btn btn-ghost" id="replaceBulkBtn" type="button">Replace All</button>
+      </div>
+    </div>
+
+    <div class="section-title">Taxes, Freight, Discount &amp; Status</div>
+    <div class="status-box">
+      <div class="two">
+        <div class="field" style="margin-bottom:8px">
+          <label for="gstModeSelect">GST Tax Mode</label>
+          <select id="gstModeSelect">
+            <option value="none" selected>No GST (Standard Memo)</option>
+            <option value="cgst_sgst">CGST + SGST (Gujarat)</option>
+            <option value="igst">IGST (Inter-State)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label for="gstRateSelect">GST Rate (%)</label>
+          <select id="gstRateSelect">
+            <option value="18" selected>18% (Bearings HSN 8482)</option>
+            <option value="12">12%</option>
+            <option value="28">28%</option>
+            <option value="5">5%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="field" style="margin-bottom:8px">
+          <label for="freightCharge">Freight &amp; Packing (+₹)</label>
+          <input id="freightCharge" type="number" min="0" step="0.01" placeholder="Optional">
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label for="discountAmount">Discount (-₹)</label>
+          <input id="discountAmount" type="number" min="0" step="0.01" placeholder="Optional">
+        </div>
+      </div>
+
+      <label class="check-row"><input id="autoRoundOff" type="checkbox">Auto Round-Off Net Total to Nearest ₹1</label>
+
+      <div class="field" style="margin-bottom:6px">
+        <label for="paymentStatus">Payment Status</label>
+        <select id="paymentStatus">
+          <option value="none" selected>None (Standard — No Stamp)</option>
+          <option value="paid">PAID</option>
+          <option value="unpaid">UNPAID</option>
+          <option value="partial">PARTIAL RECEIVED</option>
+        </select>
+      </div>
+      <div class="field" id="advanceWrap" hidden style="margin-bottom:0;margin-top:8px">
+        <label for="advanceAmount">Received Amount (₹)</label>
+        <input id="advanceAmount" type="number" min="0" step="0.01" placeholder="Enter received amount">
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>Saved Records &amp; Cloud Sync</span>
+      <span class="badge-pill saved" id="savedStatusBadge">Loading…</span>
+    </div>
+    <div class="status-box">
+      <div class="field" style="margin-bottom:4px">
+        <div class="search-wrap">
+          <input id="memoSearch" type="text" placeholder="Search Memo No, Client, Mobile, or Bearing…">
+          <button type="button" class="search-clear" id="clearSearchBtn" hidden>×</button>
+        </div>
+      </div>
+      <div class="saved-list" id="savedMemosList" hidden></div>
+
+      <button class="btn btn-sheet-sync" id="syncSheetBtn" type="button">🔄 Sync All with Google Sheet</button>
+      <div class="two" style="margin-top:6px">
+        <button class="btn btn-secondary" id="exportBackupBtn" type="button" style="font-size:12px;padding:8px">Export JSON</button>
+        <button class="btn btn-secondary" id="importBackupBtn" type="button" style="font-size:12px;padding:8px">Import JSON</button>
+      </div>
+      <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
+
+      <div class="pin-bar">
+        <span id="pinStatusLabel">PIN Lock: Checking…</span>
+        <button type="button" id="changePinBtn">Change / Lock PIN</button>
+      </div>
+    </div>
+
+    <div class="section-title">UPI QR &amp; Signature</div>
+    <div class="field">
+      <label for="qrUpload">Custom QR Image (Optional)</label>
+      <input id="qrUpload" type="file" accept="image/*">
+      <button class="btn btn-ghost" id="clearQrBtn" type="button" hidden>Reset to Auto UPI QR</button>
+    </div>
+    <label class="check-row"><input id="lockQrAmount" type="checkbox">Lock exact amount in QR</label>
+    <div class="field">
+      <label for="qrAmountOverride">QR Amount Override (₹)</label>
+      <input id="qrAmountOverride" type="number" min="0" step="0.01" placeholder="Calculated balance / total">
+    </div>
+    <div class="field">
+      <label for="signatureUpload">Signature Image</label>
+      <input id="signatureUpload" type="file" accept="image/*">
+      <button class="btn btn-ghost" id="clearSigBtn" type="button" hidden>Remove Saved Signature</button>
+    </div>
+
+    <button class="btn btn-whatsapp" id="shareWhatsappBtn" type="button">📲 Share on WhatsApp (PNG)</button>
+    <button class="btn btn-primary" id="downloadBtn" type="button">Download Cash Memo PNG (3× HD)</button>
+    <button class="btn btn-outline" id="printBtn" type="button">Print / Save All Pages as PDF</button>
+  </aside>
+
+  <main class="preview-wrap" id="pagesContainer"></main>
+</div>
+
+<!-- ================= WORKSPACE 2: SUMMARY & LEDGER ================= -->
+<section class="workspace-section" id="ws-summary" hidden>
+  <div class="sw-card">
+    <div class="sw-top-bar">
+      <div>
+        <h2>📊 Summary, Sales Chart, Ledger &amp; Item Analytics</h2>
+        <div class="hint" style="margin:2px 0 0">Monthly revenue visualization, duplicate memos in 1 click, or export CSV for CA/accounting.</div>
+      </div>
+      <div class="sw-top-actions">
+        <button type="button" class="btn btn-gold" id="exportCsvBtn" style="width:auto;margin:0;padding:9px 14px">📥 Export CSV / Excel</button>
+        <button type="button" class="btn btn-sheet-sync" id="swRefreshSheetBtn" style="width:auto;margin:0;padding:9px 14px;font-weight:800">🔄 Refresh Sheet</button>
+      </div>
+    </div>
+
+    <div class="sw-controls-grid">
+      <div>
+        <label for="ledgerSearchInput">Search Memo No, Client, Location, Mobile, or Bearing</label>
+        <input id="ledgerSearchInput" type="text" placeholder="e.g. 32324, Patel, Ahmedabad, MEMO-2026-05…">
+      </div>
+      <div>
+        <label for="ledgerMonthFilter">Filter by Month</label>
+        <select id="ledgerMonthFilter"><option value="all">All Months</option></select>
+      </div>
+      <div>
+        <label for="ledgerStatusFilter">Payment Status</label>
+        <select id="ledgerStatusFilter">
+          <option value="all">All Statuses</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="partial">Partial Received</option>
+          <option value="none">Standard (No Stamp)</option>
+        </select>
+      </div>
+      <div>
+        <label for="ledgerSortSelect">Sort By</label>
+        <select id="ledgerSortSelect">
+          <option value="date_desc">Date: Newest First</option>
+          <option value="date_asc">Date: Oldest First</option>
+          <option value="memo_desc">Memo No: High → Low</option>
+          <option value="memo_asc">Memo No: Low → High</option>
+          <option value="amount_desc">Amount: High → Low</option>
+          <option value="amount_asc">Amount: Low → High</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="swKpiStrip"></div>
+
+  <div class="sw-card">
+    <div class="section-title" style="margin-top:0"><span>Monthly Sales Trend</span></div>
+    <div class="chart-bars" id="swMonthlyChart"></div>
+  </div>
+
+  <div class="sw-main-grid">
+    <div class="sw-card" style="margin-bottom:0">
+      <div class="section-title" style="margin-top:0">
+        <span>Filtered Documents</span>
+        <span class="badge-pill" id="swFilteredCountBadge">0 Records</span>
+      </div>
+      <div class="ledger-table-wrap">
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th>Doc No</th><th>Date</th><th>Client / Party</th><th>Items</th><th>Status</th>
+              <th style="text-align:right">Total (₹)</th><th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="swLedgerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="reader-panel" id="swReaderPanel" hidden>
+        <div class="reader-head">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#9c7410;letter-spacing:.6px">QUICK READER</div>
+            <h3 id="readerMemoTitle" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;color:#081b33;margin:2px 0 0"></h3>
+          </div>
+          <button type="button" class="modal-close" id="closeReaderBtn">×</button>
+        </div>
+        <div id="readerMemoBody"></div>
+        <div class="two" style="margin-top:12px">
+          <button type="button" class="btn btn-primary" id="readerEditBtn" style="margin-top:0">✏️ Edit Document</button>
+          <button type="button" class="btn btn-secondary" id="readerCloseBottomBtn">Close</button>
+        </div>
+      </div>
+
+      <div class="sw-card" style="margin-top:16px;margin-bottom:0">
+        <div class="section-title" style="margin-top:0">
+          <span>Top Bearings Sold</span>
+          <span class="badge-pill saved" id="swUniqueItemsBadge">0 Codes</span>
+        </div>
+        <div class="top-items-list" id="swTopItemsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKSPACE 3: PARTY KHATA & CRM ================= -->
+<section class="workspace-section" id="ws-crm" hidden>
+  <div class="sw-card">
+    <div class="sw-top-bar">
+      <div>
+        <h2>👥 Party Khata &amp; Pending Receivables</h2>
+        <div class="hint" style="margin:2px 0 0">Automatic client-wise billing summary with 1-click WhatsApp UPI payment reminders.</div>
+      </div>
+      <label class="check-row" style="margin:0"><input type="checkbox" id="crmPendingOnly"> Show Only Pending Udhaar Parties</label>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <input id="crmSearchInput" type="text" placeholder="Search Party Name, GSTIN, City/Location, or Mobile…">
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="crmKpiStrip"></div>
+
+  <div class="sw-card">
+    <div class="ledger-table-wrap">
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th>Party / Client Name</th><th>Location</th><th>Mobile</th><th>Total Memos</th>
+            <th>Total Billed</th><th>Pending Udhaar</th><th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="crmTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKSPACE 4: BEARING CATALOG & INVENTORY ================= -->
+<section class="workspace-section" id="ws-catalog" hidden>
+  <div class="sw-card">
+    <div class="sw-top-bar">
+      <div>
+        <h2>⚙️ Bearing Catalog, Stock &amp; Margin Master</h2>
+        <div class="hint" style="margin:2px 0 0">Track dimensions (ID×OD×W), rack bin location, purchase cost, selling rate &amp; low-stock alerts.</div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <label class="check-row" style="margin:0"><input type="checkbox" id="autoDeductStock"> Auto-deduct stock on new memo</label>
+        <span class="badge-pill saved" id="catalogCountBadge">0 Bearings</span>
+      </div>
+    </div>
+
+    <div class="four" style="margin-bottom:8px">
+      <div><label for="catCodeInput">Bearing Code *</label><input id="catCodeInput" type="text" placeholder="e.g. 32324 / 22320"></div>
+      <div><label for="catBrandInput">Brand</label><input id="catBrandInput" type="text" placeholder="TIMKEN / SKF / FAG"></div>
+      <div><label for="catDimInput">Dimensions (ID×OD×W)</label><input id="catDimInput" type="text" placeholder="120x260x86 mm"></div>
+      <div><label for="catShelfInput">Rack / Shelf Bin</label><input id="catShelfInput" type="text" placeholder="Rack A-4"></div>
+    </div>
+    <div class="four">
+      <div><label for="catCostInput">Purchase Cost (₹)</label><input id="catCostInput" type="number" min="0" step="0.01" placeholder="Optional"></div>
+      <div><label for="catRateInput">Selling Rate (₹)</label><input id="catRateInput" type="number" min="0" step="0.01" placeholder="e.g. 5500"></div>
+      <div><label for="catStockInput">Current Stock (Pcs)</label><input id="catStockInput" type="number" min="0" step="1" placeholder="e.g. 10"></div>
+      <div><label for="catMinStockInput">Min Stock Alert</label><input id="catMinStockInput" type="number" min="0" step="1" placeholder="e.g. 2"></div>
+    </div>
+    <button type="button" class="btn btn-primary" id="catSaveBtn" style="margin-top:10px">+ Save / Update Bearing in Catalog</button>
+  </div>
+
+  <div class="sw-card">
+    <div class="sw-top-bar" style="margin-bottom:10px">
+      <div style="flex:1;min-width:240px">
+        <input id="catalogSearchInput" type="text" placeholder="Search Bearing Code, Brand, Dimensions, or Rack…">
+      </div>
+      <label class="check-row" style="margin:0"><input type="checkbox" id="catLowStockOnly"> Show Only Low Stock</label>
+    </div>
+    <div class="ledger-table-wrap">
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th>Bearing Code</th><th>Brand</th><th>Dimensions / HSN</th><th>Cost</th><th>Sell Rate / Margin</th><th>Stock</th><th>Last Buyer</th><th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="catalogTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKSPACE 5: EXPENSES & CASHFLOW ================= -->
+<section class="workspace-section" id="ws-expenses" hidden>
+  <div class="sw-card">
+    <div class="sw-top-bar">
+      <div>
+        <h2>💸 Shop, Freight &amp; Wooden Crate Expenses</h2>
+        <div class="hint" style="margin:2px 0 0">Log VCI paper, wooden crates, courier, transport, and shop expenses synced to Google Sheet.</div>
+      </div>
+    </div>
+    <div class="four" style="margin-bottom:8px">
+      <div><label for="expDateInput">Date</label><input id="expDateInput" type="text"></div>
+      <div>
+        <label for="expCatSelect">Category</label>
+        <select id="expCatSelect">
+          <option value="Packing & Wooden Crate">Packing &amp; Wooden Crate</option>
+          <option value="Freight & Transport">Freight &amp; Transport</option>
+          <option value="Courier / Shipping">Courier / Shipping</option>
+          <option value="Stock Purchase">Stock Purchase</option>
+          <option value="Shop & Electricity">Shop &amp; Electricity</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="expModeSelect">Payment Mode</label>
+        <select id="expModeSelect">
+          <option value="UPI / Bank">UPI / Bank</option>
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+        </select>
+      </div>
+      <div><label for="expAmountInput">Amount (₹) *</label><input id="expAmountInput" type="number" min="0" step="0.01" placeholder="e.g. 450"></div>
+    </div>
+    <div class="two">
+      <input id="expDescInput" type="text" placeholder="Expense note (e.g. VCI kraft paper roll / Wooden box for 32324)">
+      <button type="button" class="btn btn-primary" id="expSaveBtn" style="margin-top:0">+ Record Expense</button>
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="expKpiStrip"></div>
+
+  <div class="sw-card">
+    <div class="field"><input id="expSearchInput" type="text" placeholder="Search Expenses by Category, Note, or Date…"></div>
+    <div class="ledger-table-wrap">
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th>Date</th><th>Category</th><th>Description</th><th>Mode</th><th style="text-align:right">Amount</th><th style="text-align:right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="expTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKSPACE 6: TOOLS, WEIGHT CALCULATOR & SETTINGS ================= -->
+<section class="workspace-section" id="ws-tools" hidden>
+  <div class="two">
+    <div class="sw-card">
+      <h2>⚖️ Bearing Weight Estimator (Shipping &amp; Freight)</h2>
+      <p class="hint">Calculate approximate steel bearing weight from ID (d), OD (D), and Width (B) in mm.</p>
+      <div class="two">
+        <div class="field"><label for="calcIdInput">Inner Bore d (mm)</label><input id="calcIdInput" type="number" placeholder="e.g. 120"></div>
+        <div class="field"><label for="calcOdInput">Outer Dia D (mm)</label><input id="calcOdInput" type="number" placeholder="e.g. 260"></div>
+      </div>
+      <div class="three">
+        <div class="field"><label for="calcWidthInput">Width B (mm)</label><input id="calcWidthInput" type="number" placeholder="e.g. 86"></div>
+        <div class="field"><label for="calcQtyInput">Quantity</label><input id="calcQtyInput" type="number" value="1" min="1"></div>
+        <div class="field">
+          <label for="calcTypeSelect">Bearing Type</label>
+          <select id="calcTypeSelect">
+            <option value="0.45">Tapered / Spherical Roller</option>
+            <option value="0.38">Deep Groove Ball Bearing</option>
+            <option value="0.52">Thrust / Cylindrical Roller</option>
+          </select>
+        </div>
+      </div>
+      <div id="calcWeightResult" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:13.5px;color:#081b33;margin-top:6px">
+        Enter d, D, and B in mm to estimate shipping weight.
+      </div>
+    </div>
+
+    <div class="sw-card">
+      <h2>🏢 Company, GSTIN &amp; UPI Settings</h2>
+      <p class="hint">Customize header details, phone number, GSTIN, and UPI QR payee synced across devices.</p>
+      <div class="two">
+        <div class="field"><label for="setCompanyName">Business Name</label><input id="setCompanyName" type="text"></div>
+        <div class="field"><label for="setCompanySub">Tagline / Address</label><input id="setCompanySub" type="text"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="setCompanyPhone">Shop Phone / WhatsApp</label><input id="setCompanyPhone" type="text" placeholder="e.g. +91 98250..."></div>
+        <div class="field"><label for="setCompanyGstin">Your Firm GSTIN</label><input id="setCompanyGstin" type="text" placeholder="Optional"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="setUpiId">UPI ID</label><input id="setUpiId" type="text"></div>
+        <div class="field"><label for="setUpiPayee">UPI Payee Name</label><input id="setUpiPayee" type="text"></div>
+      </div>
+      <div class="field"><label for="setFooterNote">Bottom Footer Line</label><input id="setFooterNote" type="text"></div>
+      <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 Save Profile &amp; Sync</button>
+    </div>
+  </div>
+
+  <div class="sw-card">
+    <div class="section-title" style="margin-top:0"><span>📜 Recent Activity &amp; Audit Trail</span></div>
+    <div class="top-items-list" id="auditLogList"></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.MemoFeature && window.MemoFeature.renderAllPages(false)"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/state.js"></script>
+<script src="js/features-catalog.js"></script>
+<script src="js/features-crm.js"></script>
+<script src="js/features-expenses.js"></script>
+<script src="js/features-tools.js"></script>
+<script src="js/features-analytics.js"></script>
+<script src="js/export-share.js"></script>
+<script src="js/features-memo.js"></script>
+<script>
+window.AppMain = (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var st = window.StudioState;
+
+  function showPinPrompt(msg) {
+    $("pinErrorMsg").textContent = msg || "";
+    $("pinInput").value = "";
+    $("pinModal").hidden = false;
+    setTimeout(function () { $("pinInput").focus(); }, 60);
+  }
+
+  function hidePinPrompt() {
+    $("pinModal").hidden = true;
+    $("pinErrorMsg").textContent = "";
+  }
+
+  function onUnauthorized(msg) {
+    st.data.sheetConnected = false;
+    window.MemoFeature.refreshSavedStatusBadge("locked");
+    updatePinLabel();
+    showPinPrompt(msg);
+  }
+
+  function updatePinLabel() {
+    var lbl = $("pinStatusLabel");
+    if (!lbl) return;
+    if (!window.StudioAPI.hasUrl()) lbl.textContent = "Offline Mode (Local)";
+    else if (window.StudioAPI.getPin()) lbl.textContent = "PIN Lock: Unlocked";
+    else lbl.textContent = "PIN Lock: Locked";
+  }
+
+  function switchWorkspace(target) {
+    ["editor", "summary", "crm", "catalog", "expenses", "tools"].forEach(function (name) {
+      var el = $("ws-" + name);
+      if (el) el.hidden = (name !== target);
+    });
+    document.querySelectorAll(".ws-tab-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.ws === target);
+    });
+
+    window.MemoFeature.flushPendingSaveSync();
+    if (target === "editor") {
+      window.MemoFeature.fitPreviewSheets(true);
+    } else if (target === "summary") {
+      window.AnalyticsFeature.populateMonthFilterDropdown();
+      window.AnalyticsFeature.renderSummaryWorkspace();
+    } else if (target === "crm") {
+      window.CRMFeature.renderCRMWorkspace();
+    } else if (target === "catalog") {
+      window.CatalogFeature.renderCatalogWorkspace();
+    } else if (target === "expenses") {
+      window.ExpensesFeature.renderExpensesWorkspace();
+    } else if (target === "tools") {
+      window.ToolsFeature.loadSettingsIntoForm();
+      window.ToolsFeature.renderAuditLogs();
+    }
+  }
+
+  function connectAndLoad(pinVal, isManual) {
+    if (!window.StudioAPI.hasUrl()) {
+      window.MemoFeature.refreshSavedStatusBadge("idle");
+      updatePinLabel();
+      return;
+    }
+    var btn = $("pinSubmitBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Verifying PIN…"; }
+    window.MemoFeature.refreshSavedStatusBadge("loading");
+    window.StudioAPI.setPin(pinVal);
+
+    window.StudioAPI.call({ action: "load" }, onUnauthorized)
+      .then(function (res) {
+        if (btn) { btn.disabled = false; btn.textContent = "Unlock & Connect"; }
+        if (res && res.ok) {
+          hidePinPrompt();
+          st.data.sheetConnected = true;
+          updatePinLabel();
+          st.mergeRemoteData(res);
+          window.CatalogFeature.refreshDatalist();
+          window.CRMFeature.refreshClientDatalist();
+          window.ToolsFeature.loadSettingsIntoForm();
+
+          if (!st.data.hasUnsavedChanges && !st.data.activeSavedKey) {
+            var latest = window.MemoFeature.getLatestSavedMemoNumber();
+            $("memoNo").value = latest ? window.MemoFeature.getNextAvailableMemoNumber(latest) : window.MemoFeature.defaultStartMemoNo();
+          }
+          window.MemoFeature.renderAllPages(false);
+          window.MemoFeature.refreshSavedStatusBadge("idle");
+          window.MemoFeature.renderSavedMemosList();
+        }
+      })
+      .catch(function () {
+        if (btn) { btn.disabled = false; btn.textContent = "Unlock & Connect"; }
+        if (!isManual && window.StudioAPI.getPin()) {
+          st.data.sheetConnected = false;
+          window.MemoFeature.refreshSavedStatusBadge("idle");
+          updatePinLabel();
+        }
+      });
+  }
+
+  function syncAllNow(btn) {
+    if (st.data.isSyncing) return;
+    window.MemoFeature.flushPendingSaveSync();
+    window.MemoFeature.captureCurrentMemoSnapshot(false);
+    if (!window.StudioAPI.getPin()) { showPinPrompt("Enter Secret PIN to sync."); return; }
+
+    var oldTxt = btn ? btn.textContent : "";
+    st.data.isSyncing = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Syncing…"; }
+    window.MemoFeature.refreshSavedStatusBadge("syncing");
+
+    window.StudioAPI.call({ action: "load" }, onUnauthorized)
+      .then(function (res) {
+        st.mergeRemoteData(res);
+        return window.StudioAPI.call({
+          action: "syncAll",
+          memos: st.data.memos,
+          catalog: st.data.catalog,
+          settings: st.data.settings
+        }, onUnauthorized);
+      })
+      .then(function (res) {
+        st.data.isSyncing = false;
+        st.data.sheetConnected = Boolean(res && res.ok);
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+        window.MemoFeature.refreshSavedStatusBadge("idle");
+        window.MemoFeature.renderSavedMemosList();
+        window.CatalogFeature.refreshDatalist();
+        window.CRMFeature.refreshClientDatalist();
+      })
+      .catch(function () {
+        st.data.isSyncing = false;
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+        if (window.StudioAPI.getPin()) window.MemoFeature.refreshSavedStatusBadge("idle");
+      });
+  }
+
+  function init() {
+    st.loadFromLocal();
+    window.ExportShareFeature.init(
+      function () { window.MemoFeature.renderAllPages(false); },
+      function () { window.MemoFeature.flushPendingSaveSync(); }
+    );
+    window.CatalogFeature.init();
+    window.CRMFeature.init();
+    window.ExpensesFeature.init();
+    window.ToolsFeature.init();
+    window.AnalyticsFeature.init();
+    window.MemoFeature.init();
+
+    window.CatalogFeature.refreshDatalist();
+    window.CRMFeature.refreshClientDatalist();
+
+    document.querySelectorAll(".ws-tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchWorkspace(btn.dataset.ws); });
+    });
+
+    $("darkModeBtn").addEventListener("click", function () { document.body.classList.toggle("dark-mode"); });
+    $("shortcutsHelpBtn").addEventListener("click", function () { $("shortcutsModal").hidden = false; });
+    $("closeShortcutsBtn").addEventListener("click", function () { $("shortcutsModal").hidden = true; });
+
+    document.addEventListener("keydown", function (e) {
+      if (!e.altKey) return;
+      var k = e.key.toLowerCase();
+      if (k === "n") { e.preventDefault(); $("nextMemoBtn").click(); }
+      else if (k === "i") { e.preventDefault(); $("addItem").click(); }
+      else if (k === "p") { e.preventDefault(); $("printBtn").click(); }
+      else if (k === "s") { e.preventDefault(); syncAllNow($("syncSheetBtn")); }
+      else if (k === "1") switchWorkspace("editor");
+      else if (k === "2") switchWorkspace("summary");
+      else if (k === "3") switchWorkspace("crm");
+      else if (k === "4") switchWorkspace("catalog");
+      else if (k === "5") switchWorkspace("expenses");
+    });
+
+    $("pinSubmitBtn").addEventListener("click", function () {
+      var val = $("pinInput").value.trim();
+      if (!val) { $("pinErrorMsg").textContent = "Please enter your Secret PIN."; return; }
+      connectAndLoad(val, true);
+    });
+    $("pinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("pinSubmitBtn").click(); });
+    $("changePinBtn").addEventListener("click", function () { showPinPrompt(""); });
+
+    $("syncSheetBtn").addEventListener("click", function () { syncAllNow($("syncSheetBtn")); });
+    $("swRefreshSheetBtn").addEventListener("click", function () { syncAllNow($("swRefreshSheetBtn")); });
+
+    $("exportBackupBtn").addEventListener("click", function () {
+      window.MemoFeature.flushPendingSaveSync();
+      var payload = {
+        app: "Bastawala Enterprise ERP Studio", version: 3, exportedAt: new Date().toISOString(),
+        memos: st.data.memos, catalog: st.data.catalog, expenses: st.data.expenses, settings: st.data.settings
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Bastawala_ERP_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    $("importBackupBtn").addEventListener("click", function () { $("importBackupInput").click(); });
+    $("importBackupInput").addEventListener("change", function (e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(reader.result);
+          st.mergeRemoteData(parsed.memos ? parsed : { memos: parsed });
+          window.MemoFeature.renderSavedMemosList();
+          window.CatalogFeature.refreshDatalist();
+          window.CRMFeature.refreshClientDatalist();
+          window.ToolsFeature.loadSettingsIntoForm();
+          alert("Full ERP backup imported successfully!");
+        } catch (err) {
+          alert("Invalid JSON file.");
+        } finally {
+          $("importBackupInput").value = "";
+        }
+      };
+      reader.readAsText(f);
+    });
+
+    updatePinLabel();
+    var savedPin = window.StudioAPI.getPin();
+    if (window.StudioAPI.hasUrl()) {
+      if (savedPin) connectAndLoad(savedPin, false);
+      else { window.MemoFeature.refreshSavedStatusBadge("locked"); showPinPrompt(""); }
+    } else {
+      window.MemoFeature.refreshSavedStatusBadge("idle");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+  return { switchWorkspace: switchWorkspace, onUnauthorized: onUnauthorized };
+})();
+</script>
+</body>
+</html>
