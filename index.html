@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081b33">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
 <title>Bastawala Bearing Stores — Cash Memo Studio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#081b33;
@@ -21,92 +21,178 @@
   --line:#b8c5d6;
   --ink:#0f172a;
   --muted:#475569;
-  --edit-amber:#d97706;
-  --edit-bg:#fffbeb;
-  --edit-border:#f59e0b;
-}
-*{box-sizing:border-box}
-body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans-serif;overscroll-behavior-x:none}
 
-/* ================= TOP WORKSPACE SWITCHER BAR ================= */
+  /* Modern Studio Shell Tokens */
+  --shell-bg:#eef2f7;
+  --shell-top:#091122;
+  --shell-top-2:#121f3d;
+  --accent-indigo:#2563eb;
+  --accent-amber:#d97706;
+  --card-glass:rgba(255,255,255,0.92);
+  --card-border:rgba(203,213,225,0.85);
+  --shadow-soft:0 10px 30px -5px rgba(15,23,42,0.08), 0 4px 10px -4px rgba(15,23,42,0.04);
+  --shadow-glow:0 14px 36px -6px rgba(37,99,235,0.18);
+  --radius-xl:18px;
+  --radius-lg:14px;
+  --radius-md:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(37,99,235,0.09), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(197,155,39,0.11), transparent 34%),
+    var(--shell-bg);
+  color:var(--ink);
+  font-family:'Inter',Arial,sans-serif;
+  overscroll-behavior-x:none;
+  min-height:100vh;
+}
+
+/* ================= KEYFRAME ANIMATIONS ================= */
+@keyframes tabFadeSlide{
+  0%{opacity:0;transform:translateY(10px) scale(0.992)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.35);opacity:.65}
+}
+@keyframes shimmerAmber{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes popIn{
+  0%{opacity:0;transform:scale(0.94) translateY(8px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+
+/* ================= MODERN GLASS HEADER & SEGMENTED PILL TABS ================= */
 .workspace-nav{
-  background:var(--navy);
-  border-bottom:3px solid var(--gold);
-  padding:10px 18px;
+  background:linear-gradient(135deg, var(--shell-top) 0%, var(--shell-top-2) 100%);
+  border-bottom:1px solid rgba(255,255,255,0.12);
+  padding:12px 16px 14px;
   position:sticky;
   top:0;
   z-index:100;
-  box-shadow:0 6px 20px rgba(8,27,51,.18);
-  transition:background .2s ease,border-color .2s ease;
+  box-shadow:0 12px 32px rgba(9,17,34,0.28);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:all .25s ease;
 }
-.workspace-nav.is-editing-nav{
-  border-bottom-color:#f59e0b;
+.workspace-nav::after{
+  content:'';
+  position:absolute;
+  left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg, #c59b27 0%, #f59e0b 50%, #3b82f6 100%);
+}
+.workspace-nav.is-editing-nav::after{
+  background:linear-gradient(90deg, #f59e0b 0%, #ef4444 50%, #f59e0b 100%);
+  background-size:200% 200%;
+  animation:shimmerAmber 3s ease infinite;
 }
 .workspace-nav-inner{
-  max-width:1280px;
+  max-width:1300px;
   margin:0 auto;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
+  gap:12px;
   flex-wrap:wrap;
 }
 .ws-brand{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:11px;
   color:#fff;
+}
+.ws-logo-badge{
+  width:38px;
+  height:38px;
+  border-radius:11px;
+  background:linear-gradient(135deg, #c59b27 0%, #eab308 100%);
+  color:#081b33;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 14px rgba(197,155,39,0.4);
+  flex:none;
 }
 .ws-brand-title{
   font-family:'Plus Jakarta Sans',sans-serif;
   font-size:15.5px;
   font-weight:800;
-  letter-spacing:.3px;
+  letter-spacing:.35px;
+  line-height:1.15;
 }
 .ws-brand-sub{
   font-size:11px;
-  color:#cbd5e1;
+  color:#94a3b8;
   font-weight:600;
-}
-.ws-tabs{
+  margin-top:2px;
   display:flex;
+  align-items:center;
   gap:6px;
-  background:rgba(255,255,255,.1);
+}
+.ws-live-dot{
+  width:7px;height:7px;border-radius:99px;background:#22c55e;
+  display:inline-block;
+  animation:pulseDot 2s infinite;
+}
+
+/* Single-Row Sleek Segmented Control (Fixes the wrapped Settings pill on mobile!) */
+.ws-tabs{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:4px;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.12);
   padding:4px;
-  border-radius:10px;
-  flex-wrap:wrap;
+  border-radius:13px;
+  backdrop-filter:blur(8px);
+}
+@media(max-width:720px){
+  .workspace-nav-inner{flex-direction:column;align-items:stretch;gap:10px}
+  .ws-tabs{width:100%}
 }
 .ws-tab-btn{
   border:0;
   background:transparent;
-  color:#e2e8f0;
+  color:#cbd5e1;
   font-family:'Plus Jakarta Sans',sans-serif;
-  font-size:13px;
+  font-size:12.5px;
   font-weight:700;
-  padding:7px 13px;
-  border-radius:7px;
+  padding:8px 10px;
+  border-radius:9px;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  transition:all .15s ease;
+  justify-content:center;
+  gap:5px;
+  transition:all .22s cubic-bezier(.22,1,.36,1);
   white-space:nowrap;
 }
-.ws-tab-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.ws-tab-btn:hover{color:#fff;background:rgba(255,255,255,.07)}
 .ws-tab-btn.active{
-  background:#fff;
-  color:var(--navy);
-  box-shadow:0 2px 8px rgba(0,0,0,.18);
+  background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color:#081b33;
+  box-shadow:0 4px 12px rgba(0,0,0,.24);
+  transform:translateY(-0.5px);
 }
 .swipe-hint-bar{
   display:none;
-  background:#eff6ff;
+  background:linear-gradient(90deg, rgba(37,99,235,0.08), rgba(197,155,39,0.1), rgba(37,99,235,0.08));
   color:#1e3a8a;
   font-size:11px;
   font-weight:700;
   text-align:center;
-  padding:4px 10px;
-  border-bottom:1px solid #dbeafe;
+  padding:5px 10px;
+  border-bottom:1px solid rgba(191,219,254,0.8);
   letter-spacing:.2px;
 }
 @media(max-width:900px){
@@ -116,12 +202,13 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
 /* ================= EDITING MODE BANNER ================= */
 .edit-mode-banner{
   background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);
-  border:2px solid #f59e0b;
+  border:1.5px solid #f59e0b;
   border-left:5px solid #d97706;
-  border-radius:10px;
-  padding:10px 12px;
-  margin-bottom:12px;
-  box-shadow:0 6px 16px rgba(217,119,6,.14);
+  border-radius:12px;
+  padding:11px 13px;
+  margin-bottom:14px;
+  box-shadow:0 8px 20px rgba(217,119,6,.15);
+  animation:popIn .25s ease;
 }
 .edit-mode-banner[hidden]{display:none!important}
 .edit-mode-top{
@@ -134,12 +221,12 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   display:inline-flex;
   align-items:center;
   gap:5px;
-  background:#d97706;
+  background:linear-gradient(135deg,#d97706,#b45309);
   color:#fff;
   font-family:'Plus Jakarta Sans',sans-serif;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:800;
-  padding:3px 9px;
+  padding:3px 10px;
   border-radius:99px;
   letter-spacing:.5px;
   text-transform:uppercase;
@@ -149,7 +236,7 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   font-size:13.5px;
   font-weight:800;
   color:#78350f;
-  margin-top:5px;
+  margin-top:6px;
 }
 .edit-mode-sub{
   font-size:11.5px;
@@ -158,80 +245,172 @@ body{margin:0;background:#dce5ef;color:var(--ink);font-family:'Inter',Arial,sans
   line-height:1.35;
 }
 .btn-new-khata{
-  background:var(--navy);
+  background:linear-gradient(135deg,#081b33,#1e3a8a);
   color:#fff;
   border:0;
-  border-radius:7px;
-  padding:7px 11px;
+  border-radius:8px;
+  padding:7px 12px;
   font-family:'Plus Jakarta Sans',sans-serif;
   font-size:12px;
   font-weight:800;
   cursor:pointer;
   white-space:nowrap;
-  box-shadow:0 3px 10px rgba(8,27,51,.2);
+  box-shadow:0 4px 12px rgba(8,27,51,.22);
+  transition:transform .15s ease, filter .15s ease;
 }
-.btn-new-khata:hover{filter:brightness(1.12)}
+.btn-new-khata:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-new-khata:active{transform:scale(0.97)}
 
+/* ================= MAIN EDITOR WORKSPACE ================= */
 .app{
-  max-width:1280px;margin:18px auto;padding:0 18px;
-  display:grid;grid-template-columns:385px minmax(0,1fr);gap:24px;align-items:start
+  max-width:1300px;
+  margin:18px auto 34px;
+  padding:0 18px;
+  display:grid;
+  grid-template-columns:400px minmax(0,1fr);
+  gap:24px;
+  align-items:start;
+  animation:tabFadeSlide .28s cubic-bezier(.22,1,.36,1);
 }
 .app[hidden]{display:none!important}
+
 .controls{
-  background:#fff;border:1px solid #cfd9e6;border-radius:14px;padding:18px;
-  box-shadow:0 12px 32px rgba(8,27,51,.09);position:sticky;top:72px;
-  max-height:calc(100vh - 88px);overflow-y:auto;
-  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+  background:var(--card-glass);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-xl);
+  padding:18px;
+  box-shadow:var(--shadow-soft);
+  position:sticky;
+  top:76px;
+  max-height:calc(100vh - 92px);
+  overflow-y:auto;
+  transition:border-color .25s ease,box-shadow .25s ease;
 }
 .controls.is-editing-panel{
   border:2px solid #f59e0b;
-  box-shadow:0 12px 32px rgba(217,119,6,.16);
+  box-shadow:0 14px 36px rgba(217,119,6,.18);
 }
-.controls h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;color:var(--navy);margin:0 0 3px;font-weight:800}
-.hint{font-size:12px;color:#64748b;margin:0 0 12px;line-height:1.4}
+.controls h2{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:19px;
+  color:var(--navy);
+  margin:0;
+  font-weight:800;
+  letter-spacing:-0.2px;
+}
+.hint{font-size:12px;color:#64748b;margin:4px 0 14px;line-height:1.4}
+
+/* Grouped Sub-Cards inside Editor for Modern Visual Hierarchy */
+.editor-card-group{
+  background:#ffffff;
+  border:1px solid #e2e8f0;
+  border-radius:var(--radius-lg);
+  padding:13px;
+  margin-bottom:13px;
+  box-shadow:0 2px 8px rgba(15,23,42,0.03);
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.editor-card-group:focus-within{
+  border-color:#93c5fd;
+  box-shadow:0 4px 14px rgba(37,99,235,0.07);
+}
+
 .field{margin-bottom:10px}
-label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px}
+.field:last-child{margin-bottom:0}
+label{
+  display:block;
+  font-size:11.5px;
+  font-weight:700;
+  color:#475569;
+  margin-bottom:4px;
+  letter-spacing:.15px;
+}
 input[type=text],input[type=tel],input[type=number],input[type=password],input[type=file],textarea,select{
-  width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:9px 11px;
-  font:500 14px 'Inter',Arial,sans-serif;color:var(--ink);background:#fff
+  width:100%;
+  border:1.5px solid #dbe4ef;
+  border-radius:9px;
+  padding:9px 11px;
+  font:500 14px 'Inter',Arial,sans-serif;
+  color:var(--ink);
+  background:#f8fafc;
+  transition:all .18s ease;
 }
-input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#4f729c}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input:hover,textarea:hover,select:hover{
+  background:#ffffff;
+  border-color:#cbd5e1;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  background:#ffffff;
+  border-color:#2563eb;
+  box-shadow:0 0 0 3.5px rgba(37,99,235,0.14);
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .inv-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+
 .mini-btn{
-  border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:7px;
-  padding:0 13px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
-  letter-spacing:.3px
+  border:0;
+  background:linear-gradient(135deg,#081b33 0%,#1e3a8a 100%);
+  color:#fff;
+  border-radius:9px;
+  padding:0 14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12.5px;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+  letter-spacing:.3px;
+  box-shadow:0 4px 12px rgba(8,27,51,.18);
+  transition:transform .15s ease, filter .15s ease;
 }
-.mini-btn:hover{filter:brightness(1.12)}
+.mini-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.mini-btn:active{transform:scale(0.97)}
+
 .section-title{
-  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:var(--navy);
-  border-bottom:1px solid #e2e8f0;padding:10px 0 6px;margin:10px 0 10px;
-  display:flex;justify-content:space-between;align-items:center;gap:6px
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;
+  font-weight:800;
+  color:var(--navy);
+  padding:0 0 8px;
+  margin:0 0 10px;
+  border-bottom:1px solid #f1f5f9;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
 }
 .badge-pill{
-  background:var(--navy);color:#fff;font-size:11px;font-weight:700;
-  padding:2px 9px;border-radius:99px;white-space:nowrap
+  background:var(--navy);
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  padding:3px 10px;
+  border-radius:99px;
+  white-space:nowrap;
+  box-shadow:0 2px 6px rgba(8,27,51,.12);
 }
-.badge-pill.saved{background:#15803d}
-.badge-pill.syncing{background:#b45309}
+.badge-pill.saved{background:linear-gradient(135deg,#16a34a,#15803d)}
+.badge-pill.syncing{background:linear-gradient(135deg,#d97706,#b45309)}
 .badge-pill.offline{background:#475569}
-.badge-pill.locked{background:#b91c1c}
+.badge-pill.locked{background:#dc2626}
 .badge-pill.editing{background:#d97706}
 
 .item-editor{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 56px 92px 32px;
+  grid-template-columns:minmax(0,1fr) 54px 90px 34px;
   gap:6px;
   margin-bottom:8px;
-  align-items:center
+  align-items:center;
+  animation:popIn .18s ease;
 }
 .item-editor input{
   height:40px;
   padding:8px 9px;
-  font-size:14.5px;
+  font-size:14px;
   font-weight:600;
-  border-radius:7px;
+  border-radius:8px;
 }
 .item-editor input[data-f="qty"]{
   text-align:center;
@@ -239,46 +418,121 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 }
 .remove{
   height:40px;
-  border:1px solid #fecaca;
+  border:1px solid #fecdd3;
   background:#fff1f2;
-  color:#b91c1c;
-  border-radius:7px;
+  color:#e11d48;
+  border-radius:8px;
   font-size:16px;
-  font-weight:700;
+  font-weight:800;
   cursor:pointer;
+  transition:all .15s ease;
+}
+.remove:hover{background:#ffe4e6;transform:scale(1.04)}
+.remove:active{transform:scale(0.95)}
+
+/* Modern Tactile Buttons */
+.btn{
+  width:100%;
+  border:0;
+  border-radius:10px;
+  padding:11px 14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .18s ease, filter .15s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.btn:active{transform:scale(0.98)}
+.btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+
+.btn-whatsapp{
+  background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);
+  color:#fff;
+  margin-top:6px;
+  box-shadow:0 8px 20px rgba(22,163,74,.28);
+  font-size:13.5px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#081b33 0%,#1e3a8a 100%);
+  color:#fff;
+  margin-top:8px;
+  box-shadow:0 6px 16px rgba(8,27,51,.2);
+}
+.btn-amber{
+  background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);
+  color:#fff;
+  margin-top:8px;
+  box-shadow:0 6px 16px rgba(217,119,6,.24);
+}
+.btn-secondary{
+  background:#f1f5f9;
+  color:var(--navy);
+  border:1px solid #cbd5e1;
+}
+.btn-secondary:hover{background:#e2e8f0}
+.btn-outline{
+  background:#ffffff;
+  color:var(--navy);
+  border:1.5px solid #cbd5e1;
+  margin-top:8px;
+}
+.btn-outline:hover{border-color:var(--navy);background:#f8fafc}
+.btn-ghost{
+  background:#ffffff;
+  color:#475569;
+  border:1px solid #cbd5e1;
+  padding:8px 10px;
+  font-size:12px;
+  margin-top:6px;
+}
+.btn-bulk-add{
+  background:var(--navy);
+  color:#fff;
+  padding:8px 10px;
+  font-size:12px;
+  margin-top:6px;
+}
+.btn-sheet-sync{
+  background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);
+  color:#065f46;
+  border:1px solid #6ee7b7;
+  padding:9px 12px;
+  font-size:12.5px;
+  margin-top:6px;
 }
 
-.btn{width:100%;border:0;border-radius:8px;padding:10px 12px;font-weight:700;font-size:13px;cursor:pointer;transition:filter .15s ease;display:flex;align-items:center;justify-content:center;gap:7px}
-.btn-whatsapp{background:#16a34a;color:#fff;margin-top:10px;box-shadow:0 4px 12px rgba(22,163,74,.25)}
-.btn-primary{background:var(--navy);color:#fff;margin-top:8px}
-.btn-amber{background:#d97706;color:#fff;margin-top:8px}
-.btn-secondary{background:#edf2f7;color:var(--navy);border:1px solid #cbd5e1}
-.btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:8px}
-.btn-ghost{background:#fff;color:#475569;border:1px solid #cbd5e1;padding:7px 8px;font-size:12px;margin-top:6px}
-.btn-bulk-add{background:var(--navy);color:#fff;border:1px solid var(--navy);padding:7px 8px;font-size:12px;margin-top:6px}
-.btn-sheet-sync{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:9px 12px;font-size:12.5px;margin-top:6px}
-.btn:hover{filter:brightness(.96)}
-.btn:disabled{opacity:.65;cursor:not-allowed}
 .file-note{font-size:11px;color:#64748b;margin-top:4px;line-height:1.35}
-.check-row{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;margin-bottom:6px}
-.check-row input{width:auto;margin:0}
-.bulk-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px;margin-top:8px}
-.bulk-box textarea{font-size:13px;resize:vertical;min-height:56px}
-.status-box{background:#f8fafc;border:1px solid #dbe4ef;border-radius:8px;padding:10px;margin-bottom:10px}
+.check-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer;margin-bottom:6px}
+.check-row input{width:auto;margin:0;accent-color:#2563eb}
+.bulk-box{
+  background:#f8fafc;
+  border:1.5px dashed #cbd5e1;
+  border-radius:10px;
+  padding:9px;
+  margin-top:10px;
+}
+.bulk-box textarea{font-size:13px;resize:vertical;min-height:54px;background:#fff}
 
-/* ================= DEDICATED FULL-SCREEN SUMMARY & LEDGER VIEW ================= */
+/* ================= WORKSPACE 2: KHATA SUMMARY & LEDGER ================= */
 .summary-workspace{
-  max-width:1280px;
-  margin:18px auto 36px;
+  max-width:1300px;
+  margin:18px auto 38px;
   padding:0 18px;
+  animation:tabFadeSlide .28s cubic-bezier(.22,1,.36,1);
 }
 .summary-workspace[hidden]{display:none!important}
 .sw-card{
-  background:#fff;
-  border:1px solid #cfd9e6;
-  border-radius:14px;
+  background:var(--card-glass);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-xl);
   padding:18px;
-  box-shadow:0 12px 32px rgba(8,27,51,.08);
+  box-shadow:var(--shadow-soft);
   margin-bottom:18px;
 }
 .sw-top-bar{
@@ -332,28 +586,35 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
   align-items:center;
   justify-content:center;
   padding:0;
+  transition:background .15s ease;
 }
 .search-reset-btn:hover{background:#cbd5e1}
 
+/* Gradient KPI Cards with Hover Lift */
 .kpi-strip{
   display:grid;
   grid-template-columns:repeat(4,1fr);
-  gap:12px;
+  gap:13px;
   margin-bottom:18px;
 }
 .kpi-box{
-  background:#fff;
-  border:1px solid #cfd9e6;
-  border-left:4px solid var(--navy);
-  border-radius:12px;
-  padding:14px 16px;
-  box-shadow:0 6px 18px rgba(8,27,51,.05);
+  background:#ffffff;
+  border:1px solid #e2e8f0;
+  border-top:4px solid var(--navy);
+  border-radius:15px;
+  padding:15px 16px;
+  box-shadow:var(--shadow-soft);
+  transition:transform .2s ease, box-shadow .2s ease;
 }
-.kpi-box.gold{border-left-color:var(--gold);background:linear-gradient(135deg,#fff 0%,#fdfaf0 100%)}
-.kpi-box.green{border-left-color:#16a34a}
-.kpi-box.red{border-left-color:#dc2626}
-.kpi-lbl{font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px}
-.kpi-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:var(--navy);margin-top:4px}
+.kpi-box:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 28px -6px rgba(15,23,42,0.12);
+}
+.kpi-box.gold{border-top-color:var(--gold);background:linear-gradient(180deg,#fffdf7 0%,#ffffff 100%)}
+.kpi-box.green{border-top-color:#16a34a;background:linear-gradient(180deg,#f7fef9 0%,#ffffff 100%)}
+.kpi-box.red{border-top-color:#dc2626;background:linear-gradient(180deg,#fef8f8 0%,#ffffff 100%)}
+.kpi-lbl{font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.6px}
+.kpi-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:23px;font-weight:800;color:var(--navy);margin-top:5px}
 .kpi-sub{font-size:11.5px;color:#64748b;margin-top:3px;font-weight:500}
 
 .sw-main-grid{
@@ -364,8 +625,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9ab2cf;border-color:#
 }
 .ledger-table-wrap{
   overflow-x:auto;
-  border:1px solid #dbe4ef;
-  border-radius:10px;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  background:#fff;
 }
 table.ledger-tbl{
   width:100%;
@@ -374,30 +636,32 @@ table.ledger-tbl{
   background:#fff;
 }
 table.ledger-tbl th{
-  background:var(--navy);
+  background:linear-gradient(135deg,#081b33 0%,#102c52 100%);
   color:#fff;
   font-family:'Plus Jakarta Sans',sans-serif;
   font-size:12px;
   font-weight:700;
   text-align:left;
-  padding:10px 12px;
+  padding:11px 12px;
   white-space:nowrap;
-  border-bottom:2px solid var(--gold);
+  border-bottom:2.5px solid var(--gold);
 }
 table.ledger-tbl td{
-  padding:10px 12px;
-  border-bottom:1px solid #e2e8f0;
+  padding:11px 12px;
+  border-bottom:1px solid #f1f5f9;
   vertical-align:middle;
+  transition:background .15s ease;
 }
 table.ledger-tbl tr:hover td{background:#f8fafc}
 table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
 .status-chip{
   display:inline-block;
-  padding:2px 8px;
+  padding:3px 9px;
   border-radius:99px;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:800;
   text-transform:uppercase;
+  letter-spacing:.3px;
 }
 .status-chip.paid{background:#dcfce7;color:#15803d}
 .status-chip.unpaid{background:#fee2e2;color:#b91c1c}
@@ -408,23 +672,23 @@ table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
   border:1px solid #cbd5e1;
   background:#fff;
   color:var(--navy);
-  border-radius:6px;
+  border-radius:7px;
   padding:5px 10px;
   font-size:12px;
   font-weight:700;
   cursor:pointer;
+  transition:all .15s ease;
 }
-.tbl-btn:hover{background:#f1f5f9}
+.tbl-btn:hover{background:#f1f5f9;transform:translateY(-1px)}
 .tbl-btn.edit{
-  background:var(--navy);
+  background:linear-gradient(135deg,#081b33,#1e3a8a);
   color:#fff;
-  border-color:var(--navy);
+  border-color:transparent;
 }
-.tbl-btn.edit:hover{filter:brightness(1.12)}
 .tbl-btn.del{
   background:#fff1f2;
-  color:#b91c1c;
-  border-color:#fecaca;
+  color:#e11d48;
+  border-color:#fecdd3;
 }
 .tbl-btn.del:hover{background:#ffe4e6}
 
@@ -433,11 +697,12 @@ table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
   background:#fff;
   border:1.5px solid var(--navy);
   border-top:4px solid var(--gold);
-  border-radius:12px;
+  border-radius:16px;
   padding:16px;
   position:sticky;
-  top:72px;
-  box-shadow:0 12px 28px rgba(8,27,51,.1);
+  top:76px;
+  box-shadow:0 16px 36px rgba(8,27,51,.14);
+  animation:popIn .22s ease;
 }
 .reader-head{
   display:flex;
@@ -466,21 +731,23 @@ table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
 }
 .reader-items-tbl th{background:#f1f5f9;color:var(--navy);font-weight:700}
 .top-items-list{
-  border:1px solid #dbe4ef;border-radius:9px;overflow:hidden;background:#fff
+  border:1px solid #e2e8f0;border-radius:11px;overflow:hidden;background:#fff
 }
 .top-item-row{
   display:flex;justify-content:space-between;align-items:center;
-  padding:8px 11px;border-bottom:1px solid #e2e8f0;font-size:12.5px;cursor:pointer
+  padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:12.5px;cursor:pointer;
+  transition:background .15s ease;
 }
-.top-item-row:hover{background:#f8fafc}
+.top-item-row:hover{background:#eff6ff}
 .top-item-row:last-child{border-bottom:none}
-.saved-empty{padding:11px;text-align:center;font-size:12px;color:#64748b}
+.saved-empty{padding:14px;text-align:center;font-size:12px;color:#64748b}
 
 /* ================= WORKSPACE 3: SETTINGS & BACKUP TAB ================= */
 .settings-workspace{
-  max-width:960px;
-  margin:18px auto 36px;
+  max-width:980px;
+  margin:18px auto 38px;
   padding:0 18px;
+  animation:tabFadeSlide .28s cubic-bezier(.22,1,.36,1);
 }
 .settings-workspace[hidden]{display:none!important}
 .settings-grid{
@@ -490,23 +757,24 @@ table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
   align-items:start;
 }
 .settings-card{
-  background:#fff;
-  border:1px solid #cfd9e6;
-  border-radius:14px;
-  padding:18px;
-  box-shadow:0 12px 32px rgba(8,27,51,.08);
+  background:var(--card-glass);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-xl);
+  padding:20px;
+  box-shadow:var(--shadow-soft);
 }
 .settings-card h3{
   font-family:'Plus Jakarta Sans',sans-serif;
-  font-size:16px;
+  font-size:16.5px;
   font-weight:800;
   color:var(--navy);
   margin:0 0 4px;
 }
 .sig-preview-box{
   margin-top:8px;
-  border:1px dashed #cbd5e1;
-  border-radius:8px;
+  border:1.5px dashed #cbd5e1;
+  border-radius:10px;
   background:#f8fafc;
   padding:10px;
   min-height:74px;
@@ -521,36 +789,64 @@ table.ledger-tbl tr.active-ledger-row td{background:#fffbeb}
 
 /* ================= PIN MODAL OVERLAY ================= */
 .modal-overlay{
-  position:fixed;inset:0;background:rgba(8,27,51,.82);backdrop-filter:blur(4px);
+  position:fixed;inset:0;background:rgba(8,27,51,.82);backdrop-filter:blur(6px);
   z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px
 }
 .modal-overlay[hidden]{display:none!important}
 .pin-card{
   background:#fff;border:1px solid #cfd9e6;border-top:4px solid var(--gold);
-  border-radius:14px;padding:22px;max-width:360px;width:100%;
-  box-shadow:0 24px 56px rgba(8,27,51,.35);text-align:center
+  border-radius:18px;padding:24px;max-width:360px;width:100%;
+  box-shadow:0 24px 56px rgba(8,27,51,.35);text-align:center;
+  animation:popIn .24s ease;
 }
-.pin-card h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;color:var(--navy);margin:0 0 6px}
+.pin-card h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:18.5px;color:var(--navy);margin:0 0 6px}
 .pin-card p{font-size:12.5px;color:#475569;margin:0 0 14px;line-height:1.45}
 .pin-err{font-size:12px;font-weight:700;color:#b91c1c;margin-top:8px;min-height:16px}
 .pin-bar{
   display:flex;justify-content:space-between;align-items:center;
-  background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;
-  padding:8px 11px;margin-top:10px;font-size:12px;font-weight:700;color:#334155
+  background:#f8fafc;border:1px solid #dbe4ef;border-radius:10px;
+  padding:9px 12px;margin-top:12px;font-size:12px;font-weight:700;color:#334155
 }
 .pin-bar button{
   border:1px solid #cbd5e1;background:#fff;color:var(--navy);
-  border-radius:5px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer
+  border-radius:7px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer
 }
 
 /* ================= RESPONSIVE LIVE PREVIEW WRAPPER ================= */
+.preview-stage{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.preview-stage-bar{
+  width:100%;
+  max-width:794px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(203,213,225,0.8);
+  border-radius:12px;
+  padding:7px 14px;
+  margin-bottom:12px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#334155;
+}
 .preview-wrap{
   width:100%;padding-bottom:28px;display:flex;flex-direction:column;gap:22px;align-items:center;overflow:hidden
 }
-.sheet-scaler{position:relative;flex:none}
+.sheet-scaler{
+  position:relative;
+  flex:none;
+  border-radius:6px;
+  transition:transform .2s ease;
+}
 .invoice-sheet{
   width:794px;height:1058px;background:#ffffff;position:relative;overflow:hidden;
-  color:#0f172a;box-shadow:0 20px 48px rgba(8,27,51,.2);-webkit-font-smoothing:antialiased;
+  color:#0f172a;box-shadow:0 24px 54px rgba(8,27,51,.22);-webkit-font-smoothing:antialiased;
   transform-origin:top left;
 }
 .top-accent{position:absolute;top:0;left:0;width:794px;height:30px;line-height:0;z-index:2}
@@ -899,7 +1195,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 }
 @media print{
   html,body{margin:0;padding:0;background:#fff;width:794px;height:auto;overflow:visible}
-  .workspace-nav,.swipe-hint-bar,.controls,.modal-overlay,.summary-workspace,.settings-workspace{display:none!important}
+  .workspace-nav,.swipe-hint-bar,.preview-stage-bar,.controls,.modal-overlay,.summary-workspace,.settings-workspace{display:none!important}
   .app{display:block!important;margin:0;padding:0;max-width:none;width:794px}
   .preview-wrap{padding:0;margin:0;overflow:visible;gap:0;display:block}
   .sheet-scaler{width:794px!important;height:1058px!important;margin:0;padding:0;page-break-after:always;break-after:page}
@@ -907,7 +1203,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   .invoice-sheet{box-shadow:none;margin:0;transform:none!important}
 }
 @media(max-width:1180px){
-  .app{grid-template-columns:340px minmax(0,1fr)}
+  .app{grid-template-columns:355px minmax(0,1fr)}
   .sw-main-grid{grid-template-columns:1fr}
   .reader-panel{position:static}
 }
@@ -931,17 +1227,18 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
 </head>
 <body>
 
-<!-- Top Clean Workspace Navigation Bar -->
+<!-- Top Glass Workspace Navigation Bar -->
 <header class="workspace-nav" id="workspaceNav">
   <div class="workspace-nav-inner">
     <div class="ws-brand">
+      <div class="ws-logo-badge">BB</div>
       <div>
         <div class="ws-brand-title">BASTAWALA BEARING STORES</div>
-        <div class="ws-brand-sub">Cash Memo Studio • Bhavnagar</div>
+        <div class="ws-brand-sub"><span class="ws-live-dot"></span> Cash Memo Studio • Bhavnagar</div>
       </div>
     </div>
     <div class="ws-tabs">
-      <button type="button" class="ws-tab-btn active" id="navEditorBtn">📝 Memo Editor</button>
+      <button type="button" class="ws-tab-btn active" id="navEditorBtn">📝 Editor</button>
       <button type="button" class="ws-tab-btn" id="navSummaryBtn">📊 Khata Summary</button>
       <button type="button" class="ws-tab-btn" id="navSettingsBtn">⚙️ Settings</button>
     </div>
@@ -970,54 +1267,61 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         <button type="button" class="btn-new-khata" id="bannerNewKhataBtn">+ New Khata</button>
       </div>
       <div class="edit-mode-title" id="editModeTitle">Editing Memo</div>
-      <div class="edit-mode-sub">Changes auto-save to this existing khata. Tap <strong>+ New Khata</strong> to create a fresh bill.</div>
+      <div class="edit-mode-sub">Changes auto-save to this existing khata. Tap <strong>+ New Khata</strong> to start a fresh bill.</div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px">
-      <h2 style="margin:0" id="editorMainHeading">New Cash Memo</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px">
+      <h2 id="editorMainHeading">New Cash Memo</h2>
       <span class="badge-pill saved" id="savedStatusBadge">Loading…</span>
     </div>
     <p class="hint">13 items per page (long descriptions auto-fit without clipping). Synced with Google Sheet.</p>
 
-    <div class="field">
-      <label for="memoNo">Memo Number</label>
-      <div class="inv-row">
-        <input id="memoNo" type="text" value="MEMO-2026-01">
-        <button class="mini-btn" id="nextMemoBtn" type="button" title="Save current memo and start a brand new khata">+ New Khata</button>
+    <!-- Card 1: Memo & Customer Details -->
+    <div class="editor-card-group">
+      <div class="field">
+        <label for="memoNo">Memo Number</label>
+        <div class="inv-row">
+          <input id="memoNo" type="text" value="MEMO-2026-01">
+          <button class="mini-btn" id="nextMemoBtn" type="button" title="Save current memo and start a brand new khata">+ New Khata</button>
+        </div>
       </div>
-    </div>
 
-    <div class="two">
-      <div class="field"><label for="memoDate">Date</label><input id="memoDate" type="text"></div>
-      <div class="field"><label for="clientName">Client Name</label><input id="clientName" type="text" value="" placeholder="Blank = dashes"></div>
-    </div>
-    <div class="two">
-      <div class="field"><label for="location">Location</label><input id="location" type="text" value="" placeholder="Blank = dashes"></div>
-      <div class="field"><label for="clientMobile">Mobile Number</label><input id="clientMobile" type="tel" value="" placeholder="Optional"></div>
-    </div>
-
-    <div class="section-title">
-      <span>Memo Items</span>
-      <span class="badge-pill" id="itemCountBadge">0 Items • 1 Page</span>
-    </div>
-    <div id="itemEditors"></div>
-    <div class="two">
-      <button class="btn btn-secondary" id="addItem" type="button">+ Add Item</button>
-      <button class="btn btn-secondary" id="clearItems" type="button">Clear All</button>
-    </div>
-
-    <div class="bulk-box">
-      <label for="bulkPaste" style="font-size:11px">Quick Bulk Paste (Bearing Qty Rate per line)</label>
-      <textarea id="bulkPaste" placeholder="32324 1 5500
-32218 2 1700"></textarea>
       <div class="two">
-        <button class="btn btn-bulk-add" id="appendBulkBtn" type="button">+ Add to List</button>
-        <button class="btn btn-ghost" id="replaceBulkBtn" type="button">Replace All</button>
+        <div class="field"><label for="memoDate">Date</label><input id="memoDate" type="text"></div>
+        <div class="field"><label for="clientName">Client Name</label><input id="clientName" type="text" value="" placeholder="Blank = dashes"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="location">Location</label><input id="location" type="text" value="" placeholder="Blank = dashes"></div>
+        <div class="field"><label for="clientMobile">Mobile Number</label><input id="clientMobile" type="tel" value="" placeholder="Optional"></div>
       </div>
     </div>
 
-    <div class="section-title">Freight, Packing &amp; Status</div>
-    <div class="status-box">
+    <!-- Card 2: Bearing Items & Bulk Paste -->
+    <div class="editor-card-group">
+      <div class="section-title">
+        <span>Memo Items</span>
+        <span class="badge-pill" id="itemCountBadge">0 Items • 1 Page</span>
+      </div>
+      <div id="itemEditors"></div>
+      <div class="two">
+        <button class="btn btn-secondary" id="addItem" type="button">+ Add Item</button>
+        <button class="btn btn-secondary" id="clearItems" type="button">Clear All</button>
+      </div>
+
+      <div class="bulk-box">
+        <label for="bulkPaste" style="font-size:11px">Quick Bulk Paste (Bearing Qty Rate per line)</label>
+        <textarea id="bulkPaste" placeholder="32324 1 5500
+32218 2 1700"></textarea>
+        <div class="two">
+          <button class="btn btn-bulk-add" id="appendBulkBtn" type="button">+ Add to List</button>
+          <button class="btn btn-ghost" id="replaceBulkBtn" type="button">Replace All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Freight, Discount & Payment Status -->
+    <div class="editor-card-group">
+      <div class="section-title">Freight, Packing &amp; Status</div>
       <div class="two">
         <div class="field" style="margin-bottom:8px">
           <label for="freightCharge">Freight &amp; Packing (+₹)</label>
@@ -1029,7 +1333,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
         </div>
       </div>
 
-      <div class="field" style="margin-bottom:6px">
+      <div class="field">
         <label for="paymentStatus">Payment Status</label>
         <select id="paymentStatus">
           <option value="none" selected>None (Standard Memo — No Stamp)</option>
@@ -1038,13 +1342,14 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
           <option value="partial">PARTIAL RECEIVED</option>
         </select>
       </div>
-      <div class="field" id="advanceWrap" hidden style="margin-bottom:0;margin-top:8px">
+      <div class="field" id="advanceWrap" hidden style="margin-top:8px">
         <label for="advanceAmount">Received Amount (₹)</label>
         <input id="advanceAmount" type="number" min="0" step="0.01" value="" placeholder="Enter received amount">
         <div class="file-note">If received exceeds net total, excess shows as Jama (+₹).</div>
       </div>
     </div>
 
+    <!-- Primary Share & Export Actions -->
     <button class="btn btn-whatsapp" id="shareWhatsappBtn" type="button">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>
       <span>Share on WhatsApp (PNG)</span>
@@ -1053,7 +1358,13 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
     <button class="btn btn-outline" id="printBtn" type="button">Print / Save All Pages as PDF</button>
   </aside>
 
-  <main class="preview-wrap" id="pagesContainer"></main>
+  <div class="preview-stage">
+    <div class="preview-stage-bar">
+      <span>📄 Live Cash Memo Sheet Preview</span>
+      <span>3× HD Export Ready</span>
+    </div>
+    <main class="preview-wrap" id="pagesContainer"></main>
+  </div>
 </div>
 
 <!-- ================= WORKSPACE 2: KHATA SUMMARY & LEDGER ================= -->
@@ -1229,8 +1540,6 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px 
   </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.onQrLibReady && window.onQrLibReady()"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 (function() {
   var APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxWQ6IusmmTe0bW8-YxPCvgXHXn_yQhFuuDwVcDZaVIgoyBqr0tc7QSDdYvMnC6B1CX/exec'.trim();
